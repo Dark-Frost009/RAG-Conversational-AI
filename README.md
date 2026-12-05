@@ -106,6 +106,31 @@ history = [{"role": "user", "content": a.question}, {"role": "assistant", "conte
 print(chat.ask("and in 2023?", history).answer)
 ```
 
+## Run it with Docker
+
+Docker packs the app and everything it needs into one box, so you don't have to install Python or any
+packages yourself.
+
+**One-time setup:** install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and open it.
+
+**Start the app (Windows):** double-click `run_docker.bat`. The first time takes 5 to 10 minutes while it
+builds. Your browser then opens http://localhost:8501.
+
+**Or from a terminal (any computer):**
+
+```bash
+docker compose up --build        # add -d to run it in the background
+docker compose down              # stop it
+```
+
+**Your OpenAI key** is read from your computer's `OPENAI_API_KEY` setting, or from a `.env` file next to
+`docker-compose.yml` (see `env.example`). It is passed in when the app starts and is never stored inside
+the image. If neither is set, the app asks for the key in the browser.
+
+Notes: uploaded documents live only while the browser tab is open, as in the normal app. The reranker
+model is downloaded once and kept in a Docker volume (`model-cache`), so restarts are fast. The image
+uses CPU-only PyTorch to stay small.
+
 ## Answer-quality evaluation
 
 `python eval/answer_eval.py` grades the answers themselves, not only retrieval, with an LLM judge
