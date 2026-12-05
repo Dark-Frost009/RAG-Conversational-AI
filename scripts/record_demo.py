@@ -91,11 +91,27 @@ def ask(page, rec: Recorder | None, question: str, n_answers: int) -> None:
     if rec:
         rec.snap()
     box.press("Enter")
-    expanders = page.get_by_test_id("stExpander")
+    # Done when the n-th answer is there, its spinner is gone and its text has stopped
+    # changing. (Counting Sources boxes is not enough: while Streamlit reruns, a stale box
+    # from the previous answer can show up, and an "I don't know" answer may have none.)
+    last_text = None
+    stable_since = time.monotonic()
     deadline = time.monotonic() + 120
-    while expanders.count() < n_answers:  # the sources box appears once the answer is done
+    while True:
         if time.monotonic() > deadline:
             raise SystemExit("No answer after 2 minutes. Check the key / Ollama.")
+        state = page.evaluate("""(n) => {
+            const msgs = document.querySelectorAll('[data-testid="stChatMessage"]');
+            if (msgs.length < 2 * n) return null;
+            const last = msgs[msgs.length - 1];
+            if (last.querySelector('[data-testid="stSpinner"]')) return null;
+            const text = last.innerText.trim();
+            return text || null;
+        }""", n_answers)
+        if state != last_text:
+            last_text, stable_since = state, time.monotonic()
+        elif state and time.monotonic() - stable_since > 1.5:
+            break
         if rec:
             rec.snap()
         time.sleep(0.15)
@@ -120,7 +136,12 @@ def scroll_to_bottom(page) -> None:
     for _ in range(3):
         page.evaluate("""() => {
             const msgs = document.querySelectorAll('[data-testid="stChatMessage"]');
-            if (msgs.length) msgs[msgs.length - 1].scrollIntoView({block: 'end'});
+            if (!msgs.length) return;
+            // scroll the chat's own box all the way down, so the last answer clears the
+            // chat input bar that floats over the bottom of the page
+            let box = msgs[msgs.length - 1].parentElement;
+            while (box && box.scrollHeight <= box.clientHeight + 1) box = box.parentElement;
+            if (box) box.scrollTop = box.scrollHeight;
         }""")
         page.wait_for_timeout(300)
 
