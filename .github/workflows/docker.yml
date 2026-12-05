@@ -1,0 +1,26 @@
+name: Docker build
+
+on:
+  push:
+    paths: ["Dockerfile", ".dockerignore", "docker-compose.yml", "requirements.txt", "app.py", "rag_chat/**", "rag_retrieval/**", ".github/workflows/docker.yml"]
+  pull_request:
+    paths: ["Dockerfile", ".dockerignore", "docker-compose.yml", "requirements.txt", "app.py", "rag_chat/**", "rag_retrieval/**", ".github/workflows/docker.yml"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker compose build
+      - name: Start it and check the app answers
+        run: |
+          docker compose up -d
+          for i in $(seq 1 30); do
+            if curl -fs http://localhost:8501/_stcore/health; then echo " app is up"; break; fi
+            sleep 2
+          done
+          curl -fs http://localhost:8501/_stcore/health
+          docker compose exec -T chat python -c "import torch, sentence_transformers, rag_chat, rag_retrieval; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
+          docker compose logs
+          docker compose down
