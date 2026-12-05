@@ -145,6 +145,11 @@ A browser tab opens with a chat window:
 - **Your own documents.** Drop PDF, `.txt` or `.md` files in the sidebar and ask about them. Untick the
   State of the Union box to chat with only your files. Scanned PDFs (pictures of text) are not supported.
 
+Here it is answering a question, showing its sources, handling the follow-up "what about 2022?", and
+refusing a question the speeches don't answer:
+
+![Tour: a cited answer, a follow-up about 2022, and "I don't know" for an off-topic question](docs/images/tour.gif)
+
 The engine behind it is `rag_chat.RAGChat`, usable without the UI:
 
 ```python
