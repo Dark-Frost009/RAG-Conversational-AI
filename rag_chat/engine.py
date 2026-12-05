@@ -40,16 +40,24 @@ CONDENSE_PROMPT = """You rewrite follow-up questions for a search engine.
 Given the conversation so far and a follow-up question, rewrite the follow-up as a
 single standalone question that makes sense without the conversation: resolve words
 like "it", "that", "he", "what about ..." using the conversation. Keep names, years,
-numbers and document names. If the follow-up is already standalone, return it unchanged.
+numbers and document names. Keep relative times relative but say what they are
+relative to ("the year before" -> "the year before the 2024 speech"), rather than
+guessing a date. Do not add topics or details the user did not ask about. If the
+follow-up starts a new topic, or is already standalone, return it unchanged.
 Do NOT answer the question. Reply with the rewritten question only."""
 
 ANSWER_PROMPT = """You answer questions using ONLY the numbered context passages below.
+They are excerpts from the user's documents (for speeches, "I" is the speaker).
 
 Rules:
 - Use only facts stated in the context. Do not use outside knowledge.
 - After each sentence that uses a passage, cite it with its number in square brackets,
   for example [1] or [2][3].
-- If the context does not contain the answer, reply exactly: "{dont_know}"
+- Questions may be worded differently from the passages: if a passage says what is
+  asked in other words, answer from it.
+- If the passages answer only part of the question, give that part.
+- For a yes/no question, answer yes or no and say what the passages state.
+- Only if no passage is relevant to the question, reply exactly: "{dont_know}"
 - Be concise.
 
 Context:
@@ -123,7 +131,7 @@ def get_llm(model: str | None = None, temperature: float = 0.0) -> BaseChatModel
     from langchain_openai import ChatOpenAI
 
     return ChatOpenAI(
-        model=model or os.getenv("OPENAI_CHAT_MODEL", "gpt-4.1-nano"),
+        model=model or os.getenv("OPENAI_CHAT_MODEL", "gpt-4o-mini"),
         temperature=temperature,
     )
 
@@ -253,9 +261,21 @@ class RAGChat:
         return self._retrievers[key]
 
     def retrieve(self, question: str) -> list[Document]:
+        """Top-k chunks. When the question names documents (see ``focus_sources``),
+        k-1 come from those documents and the last slot goes to the best chunk from
+        anywhere, in case the name was a red herring ("joined NATO in 2023" is said
+        in the 2024 speech as "last year")."""
         if not self.chunks:
             return []
-        return self._retriever(self.focus_sources(question)).invoke(question)[: self.config.k]
+        k = self.config.k
+        everywhere = self._retriever([]).invoke(question)
+        focus = self.focus_sources(question)
+        if not focus:
+            return everywhere[:k]
+        focused = self._retriever(focus).invoke(question)[: max(k - 1, 1)]
+        ids = {d.metadata[CHUNK_ID] for d in focused}
+        extra = [d for d in everywhere if d.metadata[CHUNK_ID] not in ids]
+        return (focused + extra)[:k]
 
     # ------------------------------------------------------------------ chat
     def _history_messages(self, history: list[dict] | None) -> list:

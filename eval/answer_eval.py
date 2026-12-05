@@ -243,7 +243,7 @@ def main() -> None:
     p.add_argument("--eval-set", default=str(REPO_ROOT / "eval/eval_set_hard.json"))
     p.add_argument("--extra", default=str(REPO_ROOT / "eval/answer_eval_extra.json"))
     p.add_argument("--limit", type=int, default=None, help="sample N single-turn questions")
-    p.add_argument("--model", default=os.getenv("OPENAI_CHAT_MODEL", "gpt-4.1-nano"))
+    p.add_argument("--model", default=os.getenv("OPENAI_CHAT_MODEL", "gpt-4o-mini"))
     p.add_argument("--judge-model", default="gpt-4.1-mini")
     p.add_argument("--workers", type=int, default=6)
     p.add_argument("--no-reranker", action="store_true", help="skip the cross-encoder system")

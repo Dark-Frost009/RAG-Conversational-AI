@@ -73,8 +73,10 @@ def test_follow_up_is_rewritten_before_retrieval():
     ]
     a = chat.ask("what about 2023?", history)
     assert a.standalone_question.endswith("2023 State of the Union?")
-    # "2023" in the rewritten question focuses retrieval on the 2023 speech.
-    assert {s.source for s in a.sources} == {"2023_state_of_the_union.txt"}
+    # "2023" in the rewritten question focuses retrieval on the 2023 speech: k-1
+    # passages from it, and the last slot for the best passage from anywhere.
+    assert len(a.sources) == 3
+    assert {s.source for s in a.sources[:2]} == {"2023_state_of_the_union.txt"}
     # The condense call saw the conversation; the answer call got the standalone question.
     assert "NATO in 2024" in llm.calls[0][1].content
     assert llm.calls[1][-1].content == a.standalone_question

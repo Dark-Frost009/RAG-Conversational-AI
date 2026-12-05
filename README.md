@@ -24,7 +24,7 @@ User Question ──► BM25 top-20 + Chroma top-20 ──► Reciprocal Rank Fu
 - **Orchestration:** LangChain
 - **Vector Store:** ChromaDB
 - **Embeddings:** OpenAI `text-embedding-3-small`
-- **LLM:** OpenAI `gpt-4.1-nano` (swappable with open-source models via HuggingFace)
+- **LLM:** OpenAI `gpt-4o-mini` (the notebook first used `gpt-4.1-nano`, which OpenAI has since retired; swappable with open-source models via HuggingFace)
 - **Chunking:** `CharacterTextSplitter` — 1,000-character chunks, 200-character overlap
 - **Retrieval:** hybrid BM25 (`rank_bm25`) + ChromaDB, fused with LangChain's `EnsembleRetriever` (RRF)
 - **Reranking (optional):** cross-encoder `cross-encoder/ms-marco-MiniLM-L-6-v2`
