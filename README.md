@@ -9,11 +9,13 @@ The system ingests a document (plain text/PDF), splits it into overlapping chunk
 ## Architecture
 
 ```
-Document → Text Splitter → Embedding Model → ChromaDB (Vector Store)
-                                                     │
-User Question ──────────────► Retriever (top-k similarity search)
-                                                     │
-                                                     ▼
+Document → Text Splitter → Embedding Model → ChromaDB (Vector Store) ─┐
+                        └──────────────────→ BM25 index ─────────────┤
+                                                                      │
+User Question ──► BM25 top-20 + Chroma top-20 ──► Reciprocal Rank Fusion (EnsembleRetriever)
+                                                                      │
+                                         optional cross-encoder reranker (top-20 → top-k)
+                                                                      ▼
                           Prompt Template (context + question) → LLM → Answer
 ```
 
@@ -24,11 +26,22 @@ User Question ──────────────► Retriever (top-k sim
 - **Embeddings:** OpenAI `text-embedding-3-small`
 - **LLM:** OpenAI `gpt-4.1-nano` (swappable with open-source models via HuggingFace)
 - **Chunking:** `CharacterTextSplitter` — 1,000-character chunks, 200-character overlap
+- **Retrieval:** hybrid BM25 (`rank_bm25`) + ChromaDB, fused with LangChain's `EnsembleRetriever` (RRF)
+- **Reranking (optional):** cross-encoder `cross-encoder/ms-marco-MiniLM-L-6-v2`
 
 ## Key Implementation Details
 
 - **Grounded answers only:** the prompt template explicitly instructs the model to say "I don't know" rather than fabricate an answer when the retrieved context doesn't cover the question.
-- **Retrieval:** top-k=3 similarity search over the vector store.
+- **Retrieval:** `rag_retrieval.build_retriever` returns a normal LangChain retriever in one of three setups,
+  chosen by `RetrievalConfig` or environment variables:
+  - `mode="dense"`: the original Chroma top-k similarity search
+  - `mode="hybrid"` (default): BM25 and Chroma each fetch 20 candidates, fused with weighted reciprocal rank fusion
+  - `use_reranker=True` / `USE_RERANKER=true`: a cross-encoder rescores the candidates and keeps the best k
+
+  ```python
+  from rag_retrieval import RetrievalConfig, build_retriever
+  retriever = build_retriever(texts, openai_emb, RetrievalConfig(mode="hybrid", k=3, use_reranker=True))
+  ```
 - **Also prototyped:** raw ChromaDB collections and cosine-similarity search independently, to understand vector-store internals before building the LangChain-managed pipeline.
 
 ## Setup
@@ -38,9 +51,23 @@ pip install -r requirements.txt
 cp .env.example .env   # then add your own OPENAI_API_KEY
 ```
 
-Run the notebook `RAG_Application.ipynb` end to end in Jupyter or Colab.
+Run the notebook `RAG_Application.ipynb` end to end in Jupyter or Colab. The source document is in
+`data/2024_state_of_the_union.txt` (copy it next to the notebook, or change the path in the loading cell).
 
 > **Note:** This project requires your own OpenAI API key. Never commit your `.env` file or hardcode API keys in source/notebooks — this repo's `.gitignore` excludes `.env` by default.
+
+## Retrieval evaluation
+
+`python eval/evaluate.py` measures recall@k and MRR on a hand-labeled set of 60 questions about the source
+document (see [`eval/README.md`](eval/README.md) for how it was built). With local MiniLM embeddings:
+
+| system | recall@1 | recall@3 | MRR@10 |
+|---|---|---|---|
+| Chroma only (baseline) | 0.700 | 0.950 | 0.827 |
+| Hybrid BM25 + Chroma (RRF) | 0.783 | 0.933 | 0.858 |
+| Hybrid + cross-encoder rerank | **0.867** | **0.983** | **0.929** |
+
+Run the offline tests with `python -m pytest tests`.
 
 ## Example
 
@@ -54,4 +81,4 @@ A: [Grounded answer generated from the retrieved context of the source document]
 - Swap OpenAI embeddings/LLM for open-source models (Mistral, Zephyr, Llama) via HuggingFace
 - Add PDF/JSON document loaders
 - Add conversational memory for multi-turn chat
-- Evaluate retrieval quality with RAGAS metrics
+- Evaluate answer quality end to end with RAGAS metrics
