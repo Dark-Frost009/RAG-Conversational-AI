@@ -97,7 +97,7 @@ def test_public_mode_asks_each_visitor_for_their_own_key(monkeypatch):
 
 def test_demo_password_uses_server_key_with_a_question_limit(monkeypatch):
     at, keys = _start(monkeypatch, responses=["A [1].", "B [1]."], OPENAI_API_KEY="sk-owner",
-                      REQUIRE_OWN_KEY="1", APP_PASSWORD="letmein", MAX_QUESTIONS="1")
+                      APP_PASSWORD="letmein", MAX_QUESTIONS="1")  # password alone = gate on
     at.text_input[1].input("wrong").run()
     assert at.error and not at.chat_input
     at.text_input[1].input("letmein").run()
@@ -114,3 +114,8 @@ def test_ollama_needs_no_key(monkeypatch):
     assert not at.exception
     assert at.chat_input  # straight to the chat
     assert keys == [None]
+
+
+def test_no_server_key_means_visitors_bring_their_own(monkeypatch):
+    at, keys = _start(monkeypatch)  # e.g. deployed without adding any secret
+    assert not at.chat_input and len(at.text_input) == 1

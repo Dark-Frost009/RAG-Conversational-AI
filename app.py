@@ -7,16 +7,29 @@ Settings (environment variables or a .env file, see env.example):
   LLM_PROVIDER=ollama   use a free local model through Ollama instead of OpenAI
   REQUIRE_OWN_KEY=1     visitors must paste their own OpenAI key (for a public link)
   APP_PASSWORD=...      ...or type this password to use the server's key instead
+                        (setting a password also turns on the key/password screen)
   MAX_QUESTIONS=20      questions per browser tab on the server's key (0 = no limit)
 """
 
 from __future__ import annotations
 
+import hmac
 import os
+import sqlite3
+import sys
 import tempfile
 from pathlib import Path
 
 import streamlit as st
+
+# Chroma needs SQLite 3.35+. Some Linux hosts (Streamlit Community Cloud runs Debian 11)
+# ship an older one, so swap in the bundled pysqlite3 there.
+if sqlite3.sqlite_version_info < (3, 35, 0):
+    try:
+        __import__("pysqlite3")
+        sys.modules["sqlite3"] = sys.modules.pop("pysqlite3")
+    except ImportError:
+        pass
 
 from rag_chat import SUPPORTED_EXTENSIONS, RAGChat, get_llm, llm_label, llm_provider
 from rag_retrieval import RetrievalConfig, get_embeddings
@@ -56,7 +69,7 @@ if PROVIDER == "ollama":
     ss.setdefault("api_key", "")
     ss.setdefault("on_server_key", False)
 elif "api_key" not in ss:
-    if SERVER_KEY and not REQUIRE_OWN_KEY:
+    if SERVER_KEY and not REQUIRE_OWN_KEY and not APP_PASSWORD:
         ss.api_key, ss.on_server_key = SERVER_KEY, False  # your own computer: just use it
     else:
         st.title("💬 Ask your documents")
@@ -75,7 +88,7 @@ elif "api_key" not in ss:
             ss.api_key, ss.on_server_key = key.strip(), False
             st.rerun()
         if password:
-            if password == APP_PASSWORD:
+            if hmac.compare_digest(password.encode(), APP_PASSWORD.encode()):
                 ss.api_key, ss.on_server_key = SERVER_KEY, True
                 st.rerun()
             st.error("That password is not right.")
