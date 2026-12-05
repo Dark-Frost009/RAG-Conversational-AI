@@ -4,6 +4,9 @@ Usage (from the repo root):
 
     python eval/evaluate.py                       # local MiniLM embeddings, no API key
     python eval/evaluate.py --embeddings openai   # the notebook's text-embedding-3-small
+    python eval/evaluate.py --eval-set eval/eval_set_hard.json   # 3 speeches, 176 questions
+
+The eval set's ``sources`` list says which documents form the corpus.
 
 Metrics, per query, using the ranked list of chunk ids each system returns:
 
@@ -39,7 +42,7 @@ from rag_retrieval import (  # noqa: E402
     build_dense_retriever,
     build_retriever,
     get_embeddings,
-    load_and_split,
+    load_corpus,
 )
 
 
@@ -74,7 +77,8 @@ def summarize(rows: list[dict], ks: list[int], mrr_k: int) -> dict:
 # --------------------------------------------------------------------------- #
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("--doc", default=str(REPO_ROOT / "data/2024_state_of_the_union.txt"))
+    p.add_argument("--doc", action="append", default=None,
+                   help="corpus file(s); defaults to the eval set's 'sources'")
     p.add_argument("--eval-set", default=str(REPO_ROOT / "eval/eval_set.json"))
     p.add_argument("--embeddings", default="huggingface", choices=["huggingface", "openai"])
     p.add_argument("--embedding-model", default=None)
@@ -98,8 +102,11 @@ def main() -> None:
     ks = sorted(int(k) for k in args.ks.split(","))
     max_k = ks[-1]
 
-    docs = load_and_split(args.doc)
-    eval_set = json.loads(Path(args.eval_set).read_text(encoding="utf-8"))["items"]
+    eval_data = json.loads(Path(args.eval_set).read_text(encoding="utf-8"))
+    eval_set = eval_data["items"]
+    sources = args.doc or [str(REPO_ROOT / s) for s in eval_data["sources"]]
+    docs = load_corpus(sources)
+    multi_source = len(sources) > 1
     for item in eval_set:
         item["relevant"] = {
             d.metadata[CHUNK_ID] for d in docs if item["evidence"] in d.page_content
@@ -134,6 +141,12 @@ def main() -> None:
         "bm25 only": build_bm25_retriever(docs, k=max_k),
         "hybrid (BM25 + Chroma, RRF)": build_retriever(docs, config=cfg("hybrid", False),
                                                        dense_retriever=dense()),
+        # Same fusion with more weight on the dense side (BM25 0.3 / dense 0.7).
+        "hybrid, dense-weighted 0.3/0.7": build_retriever(
+            docs,
+            config=RetrievalConfig(mode="hybrid", k=max_k, fetch_k=max(args.fetch_k, max_k),
+                                   bm25_weight=0.3, dense_weight=0.7),
+            dense_retriever=dense()),
         "dense + rerank": build_retriever(docs, config=cfg("dense", True),
                                           dense_retriever=dense(),
                                           cross_encoder=cross_encoder),
@@ -153,6 +166,10 @@ def main() -> None:
             ranked = [d.metadata[CHUNK_ID] for d in got]
             row = {"id": item["id"], "type": item["type"], "ranked": ranked,
                    "rr": reciprocal_rank(ranked, item["relevant"], max_k)}
+            if multi_source and got:
+                # Top chunk came from a different speech than every relevant chunk.
+                rel_sources = {docs[c].metadata["source"] for c in item["relevant"]}
+                row["wrong_source_top1"] = got[0].metadata["source"] not in rel_sources
             for k in ks:
                 row[f"recall@{k}"] = recall_at_k(ranked, item["relevant"], k)
             rows.append(row)
@@ -163,15 +180,22 @@ def main() -> None:
                for t in ("lexical", "paraphrase")},
             "ms_per_query": 1000 * statistics.mean(times),
         }
+        if multi_source:
+            results[name]["wrong_source_top1"] = statistics.mean(
+                r.get("wrong_source_top1", False) for r in rows)
 
     # ------------------------------------------------------------------ report
     cols = [f"recall@{k}" for k in ks] + [f"MRR@{max_k}"]
 
     def table(split: str) -> str:
-        lines = ["| system | " + " | ".join(cols) + " | ms/query |",
-                 "|---" * (len(cols) + 2) + "|"]
+        extra = multi_source and split == "all"
+        head = " | ".join(cols) + (" | top-1 from wrong speech" if extra else "")
+        lines = [f"| system | {head} | ms/query |",
+                 "|---" * (len(cols) + 2 + extra) + "|"]
         for name, res in results.items():
             vals = " | ".join(f"{res[split][c]:.3f}" for c in cols)
+            if extra:
+                vals += f" | {res['wrong_source_top1']:.3f}"
             lines.append(f"| {name} | {vals} | {res['ms_per_query']:.0f} |")
         return "\n".join(lines)
 
@@ -179,10 +203,10 @@ def main() -> None:
     report = "\n".join([
         "# Retrieval evaluation",
         "",
-        f"- Corpus: `{Path(args.doc).name}`, {len(docs)} chunks "
+        f"- Corpus: {', '.join(f'`{Path(s).name}`' for s in sources)}, {len(docs)} chunks "
         "(CharacterTextSplitter, 1000 chars, 200 overlap)",
         f"- Eval set: {n['all']} questions ({n['lexical']} lexical, "
-        f"{n['paraphrase']} paraphrase), `eval/eval_set.json`",
+        f"{n['paraphrase']} paraphrase), `eval/{Path(args.eval_set).name}`",
         f"- Embeddings: {args.embeddings}"
         + (f" ({args.embedding_model})" if args.embedding_model else ""),
         f"- Reranker: `{args.reranker_model}`, rescoring the top {max(args.fetch_k, max_k)}"
@@ -196,7 +220,8 @@ def main() -> None:
     ])
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    suffix = f"_{args.embeddings}"
+    stem = Path(args.eval_set).stem.removeprefix("eval_set").strip("_")
+    suffix = f"_{stem}_{args.embeddings}" if stem else f"_{args.embeddings}"
     Path(f"{out}{suffix}.md").write_text(report, encoding="utf-8")
     Path(f"{out}{suffix}.json").write_text(
         json.dumps({"summary": results, "per_query": per_query}, indent=2), encoding="utf-8"

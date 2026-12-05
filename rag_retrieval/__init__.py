@@ -11,6 +11,7 @@ from .retrievers import (
     build_dense_retriever,
     build_retriever,
     load_and_split,
+    load_corpus,
 )
 
 __all__ = [
@@ -24,4 +25,5 @@ __all__ = [
     "build_retriever",
     "get_embeddings",
     "load_and_split",
+    "load_corpus",
 ]

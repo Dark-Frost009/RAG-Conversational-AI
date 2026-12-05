@@ -1,5 +1,7 @@
 {
-  "source": "data/2024_state_of_the_union.txt",
+  "sources": [
+    "data/2024_state_of_the_union.txt"
+  ],
   "chunking": {
     "splitter": "CharacterTextSplitter",
     "chunk_size": 1000,

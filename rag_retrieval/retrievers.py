@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import uuid
 from typing import Any
@@ -46,6 +47,19 @@ def load_and_split(
     docs = splitter.create_documents([text])
     for i, doc in enumerate(docs):
         doc.metadata[CHUNK_ID] = i
+    return docs
+
+
+def load_corpus(
+    paths: list[str], chunk_size: int = 1000, chunk_overlap: int = 200
+) -> list[Document]:
+    """Split several text files, numbering chunks globally and tagging each with its ``source``."""
+    docs: list[Document] = []
+    for path in paths:
+        for doc in load_and_split(path, chunk_size, chunk_overlap):
+            doc.metadata["source"] = os.path.basename(path)
+            doc.metadata[CHUNK_ID] = len(docs)
+            docs.append(doc)
     return docs
 
 
