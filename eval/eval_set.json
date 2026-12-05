@@ -1,0 +1,556 @@
+{
+  "source": "data/2024_state_of_the_union.txt",
+  "chunking": {
+    "splitter": "CharacterTextSplitter",
+    "chunk_size": 1000,
+    "chunk_overlap": 200
+  },
+  "items": [
+    {
+      "id": "q01",
+      "question": "Which country officially joined NATO on the morning of the speech?",
+      "evidence": "Sweden officially joined NATO",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        2
+      ]
+    },
+    {
+      "id": "q02",
+      "question": "Which Republican president famously demanded that the Soviet leader remove a barrier in Berlin?",
+      "evidence": "tear down this wall",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        2
+      ]
+    },
+    {
+      "id": "q03",
+      "question": "Who is the social worker from Alabama whose fertility treatments were halted by a court?",
+      "evidence": "Latorya Beasley",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        5
+      ]
+    },
+    {
+      "id": "q04",
+      "question": "Why did Kate Cox and her husband have to leave Texas?",
+      "evidence": "Kate and her husband had to leave the state",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        6
+      ]
+    },
+    {
+      "id": "q05",
+      "question": "How many new jobs were created in just three years?",
+      "evidence": "15 million new jobs",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        9,
+        10
+      ]
+    },
+    {
+      "id": "q06",
+      "question": "How far has the rise in consumer prices fallen?",
+      "evidence": "Inflation has dropped from 9% to 3%",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        10
+      ]
+    },
+    {
+      "id": "q07",
+      "question": "How many Americans are starting small businesses?",
+      "evidence": "16 million Americans are starting small businesses",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        10
+      ]
+    },
+    {
+      "id": "q08",
+      "question": "How many new manufacturing jobs have been created?",
+      "evidence": "800,000 new manufacturing jobs",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        10
+      ]
+    },
+    {
+      "id": "q09",
+      "question": "What has happened to the difference in wealth between races?",
+      "evidence": "The racial wealth gap is the smallest",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        10
+      ]
+    },
+    {
+      "id": "q10",
+      "question": "What has the Chips and Science Act done for research and development?",
+      "evidence": "Chips and Science Act",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        11
+      ]
+    },
+    {
+      "id": "q11",
+      "question": "How much private money has gone into green power and advanced factories?",
+      "evidence": "$650 Billion of private sector investments",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        12
+      ]
+    },
+    {
+      "id": "q12",
+      "question": "How many projects have been announced under the Bipartisan Infrastructure Law?",
+      "evidence": "46,000 new projects",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        12
+      ]
+    },
+    {
+      "id": "q13",
+      "question": "What is being done so every child can drink clean water?",
+      "evidence": "Removing poisonous lead pipes",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        12
+      ]
+    },
+    {
+      "id": "q14",
+      "question": "What happened to the auto plant in Belvidere, Illinois?",
+      "evidence": "auto factory is re-opening",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        13
+      ]
+    },
+    {
+      "id": "q15",
+      "question": "Who leads the autoworkers' union and was a guest at the speech?",
+      "evidence": "Shawn Fain",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        14
+      ]
+    },
+    {
+      "id": "q16",
+      "question": "Which president was the first to join striking workers on the line?",
+      "evidence": "walk a picket line",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        14
+      ]
+    },
+    {
+      "id": "q17",
+      "question": "How much do seniors with diabetes pay for insulin now?",
+      "evidence": "only have to pay $35 a month",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        16
+      ]
+    },
+    {
+      "id": "q18",
+      "question": "How much does letting the government health program bargain over medicine prices save the budget?",
+      "evidence": "cutting the federal deficit by $160 Billion",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        16,
+        17
+      ]
+    },
+    {
+      "id": "q19",
+      "question": "How many drugs should Medicare be able to negotiate prices for over the next decade?",
+      "evidence": "500 drugs over the next decade",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        17
+      ]
+    },
+    {
+      "id": "q20",
+      "question": "What is the yearly ceiling on medication spending for older people in the federal insurance program?",
+      "evidence": "$2,000 a year even for expensive cancer drugs",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        17
+      ]
+    },
+    {
+      "id": "q21",
+      "question": "How many people can no longer be denied health insurance because of pre-existing conditions?",
+      "evidence": "Over one hundred million",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        17,
+        18
+      ]
+    },
+    {
+      "id": "q22",
+      "question": "Who is leading the White House Initiative on Women's Health Research?",
+      "evidence": "led by Jill",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        18,
+        19
+      ]
+    },
+    {
+      "id": "q23",
+      "question": "What help is proposed for people buying their first house?",
+      "evidence": "$400 a month for the next two years",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        19
+      ]
+    },
+    {
+      "id": "q24",
+      "question": "Which fees is the administration eliminating for federally backed mortgages?",
+      "evidence": "title insurance fees",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        19
+      ]
+    },
+    {
+      "id": "q25",
+      "question": "How many housing units has federal financing helped build?",
+      "evidence": "1.7 million housing units",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        20
+      ]
+    },
+    {
+      "id": "q26",
+      "question": "What does the president want for the early education of three and four year olds?",
+      "evidence": "pre-school for 3- and 4-year-olds",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        20
+      ]
+    },
+    {
+      "id": "q27",
+      "question": "Who is Keenan Jones?",
+      "evidence": "Keenan Jones a public-school educator in Minnesota",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        21
+      ]
+    },
+    {
+      "id": "q28",
+      "question": "By how much has the president already reduced the national budget shortfall?",
+      "evidence": "cut the federal deficit by over one trillion dollars",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        22
+      ]
+    },
+    {
+      "id": "q29",
+      "question": "Who will not pay an additional penny in federal taxes under the plan?",
+      "evidence": "nobody earning less than $400,000",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        23
+      ]
+    },
+    {
+      "id": "q30",
+      "question": "What did the pandemic-era credit for families with kids do to poverty among children?",
+      "evidence": "cut child poverty in HALF",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        23,
+        24
+      ]
+    },
+    {
+      "id": "q31",
+      "question": "How many of the biggest companies paid zero in federal income taxes in 2020?",
+      "evidence": "55 of the biggest companies",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        24
+      ]
+    },
+    {
+      "id": "q32",
+      "question": "What should the lowest rate large firms are required to pay be raised to?",
+      "evidence": "corporate minimum tax to at least 21%",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        24
+      ]
+    },
+    {
+      "id": "q33",
+      "question": "What is the average federal tax rate for billionaires?",
+      "evidence": "8.2 percent",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        25
+      ]
+    },
+    {
+      "id": "q34",
+      "question": "What minimum tax has been proposed for billionaires?",
+      "evidence": "minimum tax of 25% for billionaires",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        25
+      ]
+    },
+    {
+      "id": "q35",
+      "question": "What will the president do if lawmakers try to reduce pensions for retirees?",
+      "evidence": "If anyone here tries to cut Social Security",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        26
+      ]
+    },
+    {
+      "id": "q36",
+      "question": "Whose bill would put a stop to shrinkflation?",
+      "evidence": "Senator Bob Casey",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        27
+      ]
+    },
+    {
+      "id": "q37",
+      "question": "How much are credit card late fees being cut?",
+      "evidence": "from $32 to just $8",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        27
+      ]
+    },
+    {
+      "id": "q38",
+      "question": "How many border security agents would the bipartisan deal hire?",
+      "evidence": "1,500 more border security agents",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        28
+      ]
+    },
+    {
+      "id": "q39",
+      "question": "How many more asylum officers would the border bill add?",
+      "evidence": "4,300 more asylum officers",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        28
+      ]
+    },
+    {
+      "id": "q40",
+      "question": "Which organizations backed the immigration enforcement legislation?",
+      "evidence": "The Border Patrol Union endorsed the bill",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        29
+      ]
+    },
+    {
+      "id": "q41",
+      "question": "What anniversary of the civil rights march across a bridge in Alabama fell on the day of the speech?",
+      "evidence": "59 years ago today in Selma",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        31
+      ]
+    },
+    {
+      "id": "q42",
+      "question": "Who is Betty May Fikes?",
+      "evidence": "Voice of Selma",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        32
+      ]
+    },
+    {
+      "id": "q43",
+      "question": "Which voting rights bills does the president want Congress to pass?",
+      "evidence": "John Lewis Voting Rights Act",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        32,
+        33
+      ]
+    },
+    {
+      "id": "q44",
+      "question": "What is the target for reducing greenhouse gas output?",
+      "evidence": "cutting our carbon emissions in half by 2030",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        33
+      ]
+    },
+    {
+      "id": "q45",
+      "question": "How many young people will the Climate Corps put to work?",
+      "evidence": "20,000 young people",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        34
+      ]
+    },
+    {
+      "id": "q46",
+      "question": "What happened to the number of killings last year?",
+      "evidence": "murder rate saw the sharpest decrease in history",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        35
+      ]
+    },
+    {
+      "id": "q47",
+      "question": "What has the president done about marijuana?",
+      "evidence": "federal classification of marijuana",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        35
+      ]
+    },
+    {
+      "id": "q48",
+      "question": "What new White House office run by the Vice President deals with firearm deaths?",
+      "evidence": "Office of Gun Violence Prevention",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        36
+      ]
+    },
+    {
+      "id": "q49",
+      "question": "What happened at the elementary school in Uvalde, Texas?",
+      "evidence": "murdered with 21 classmates and teachers",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        36
+      ]
+    },
+    {
+      "id": "q50",
+      "question": "How many hostages did Hamas take on October 7th?",
+      "evidence": "250 hostages taken",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        38
+      ]
+    },
+    {
+      "id": "q51",
+      "question": "How will food and supplies be delivered by sea to people in the Palestinian coastal territory?",
+      "evidence": "temporary pier in the Mediterranean",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        40
+      ]
+    },
+    {
+      "id": "q52",
+      "question": "How long would the proposed ceasefire last?",
+      "evidence": "at least six weeks",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        39
+      ]
+    },
+    {
+      "id": "q53",
+      "question": "What military action was taken against the Yemen-based rebel group attacking ships?",
+      "evidence": "degrade Houthi capabilities",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        41
+      ]
+    },
+    {
+      "id": "q54",
+      "question": "What has happened to the trade deficit with China?",
+      "evidence": "trade deficit with China is down",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        42
+      ]
+    },
+    {
+      "id": "q55",
+      "question": "What does the president want to ban related to A.I.?",
+      "evidence": "Ban A.I. voice impersonation",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        43
+      ]
+    },
+    {
+      "id": "q56",
+      "question": "Which law helps former service members who were exposed to poisons?",
+      "evidence": "PACT Act",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        43
+      ]
+    },
+    {
+      "id": "q57",
+      "question": "What is the health research agency ARPA-H meant to do?",
+      "evidence": "ARPA-H",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        44
+      ]
+    },
+    {
+      "id": "q58",
+      "question": "In which towns was the president raised?",
+      "evidence": "Scranton, Pennsylvania",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        45
+      ]
+    },
+    {
+      "id": "q59",
+      "question": "How many bipartisan bills has the president signed?",
+      "evidence": "over 400 bipartisan bills",
+      "type": "lexical",
+      "relevant_chunk_ids": [
+        43
+      ]
+    },
+    {
+      "id": "q60",
+      "question": "Which Scandinavian country joined the military alliance a year before Sweden?",
+      "evidence": "We welcomed Finland",
+      "type": "paraphrase",
+      "relevant_chunk_ids": [
+        2
+      ]
+    }
+  ]
+}

@@ -1,8 +1,13 @@
 langchain
+langchain-classic
 langchain-community
 langchain-openai
 langchain-chroma
+langchain-huggingface
 langchain-text-splitters
 openai
 python-dotenv
 chromadb
+rank_bm25
+sentence-transformers
+pytest

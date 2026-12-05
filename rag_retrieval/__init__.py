@@ -1,0 +1,27 @@
+"""Retrieval components for the RAG pipeline: dense, BM25, hybrid RRF, reranking."""
+
+from .config import RetrievalConfig
+from .embeddings import get_embeddings
+from .retrievers import (
+    CHUNK_ID,
+    TopKRetriever,
+    bm25_tokenize,
+    build_bm25_retriever,
+    build_cross_encoder,
+    build_dense_retriever,
+    build_retriever,
+    load_and_split,
+)
+
+__all__ = [
+    "CHUNK_ID",
+    "RetrievalConfig",
+    "TopKRetriever",
+    "bm25_tokenize",
+    "build_bm25_retriever",
+    "build_cross_encoder",
+    "build_dense_retriever",
+    "build_retriever",
+    "get_embeddings",
+    "load_and_split",
+]
