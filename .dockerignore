@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+!env.example
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+chroma_db/
+eval/
+tests/
+*.ipynb
+*.bat
+Dockerfile
+docker-compose.yml
