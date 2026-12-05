@@ -3,11 +3,14 @@
 [![Tests](https://github.com/Dark-Frost009/RAG-Conversational-AI/actions/workflows/tests.yml/badge.svg)](https://github.com/Dark-Frost009/RAG-Conversational-AI/actions/workflows/tests.yml)
 [![Docker build](https://github.com/Dark-Frost009/RAG-Conversational-AI/actions/workflows/docker.yml/badge.svg)](https://github.com/Dark-Frost009/RAG-Conversational-AI/actions/workflows/docker.yml)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
+[![Open the live app](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://rag-conversational-ai-frosty.streamlit.app/)
 
 A chat app that answers questions **only from your documents**, shows the sources for every answer, and
 understands follow-up questions. Built on a **Retrieval-Augmented Generation (RAG)** pipeline with hybrid
 search (BM25 + vectors) and an optional cross-encoder reranker, and measured with retrieval and
 answer-quality evaluations.
+
+**Try it online:** [rag-conversational-ai-frosty.streamlit.app](https://rag-conversational-ai-frosty.streamlit.app/) (bring your own OpenAI key).
 
 ![Demo: an answer streams in with citations, then a follow-up question](docs/images/demo.gif)
 
