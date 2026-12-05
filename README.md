@@ -199,6 +199,8 @@ models are faster to download but follow the "cite your sources" instructions le
 paid by you. So by default the online app **asks each visitor for their own OpenAI key**. Their key stays in
 their browser tab and is never shared with other visitors. You pay nothing.
 
+![What visitors of the public link see first: a box for their own OpenAI key](docs/images/key-screen.png)
+
 **Steps (about 5 minutes):**
 
 1. Go to [share.streamlit.io](https://share.streamlit.io) and click **Continue with GitHub**. Allow it to see your repositories.
