@@ -1,0 +1,190 @@
+{
+ "sources": [
+  "data/2022_state_of_the_union.txt",
+  "data/2023_state_of_the_union.txt",
+  "data/2024_state_of_the_union.txt"
+ ],
+ "_about": "Extra cases for eval/answer_eval.py. conversations: the LAST turn is a follow-up that only makes sense with the earlier turns; it is scored. unanswerable: nothing in the speeches answers these, so the right reply is 'I don't know'.",
+ "conversations": [
+  {
+   "id": "c01",
+   "turns": [
+    {
+     "question": "In the 2023 speech, how much were credit card late fees being cut, and to what amount?",
+     "evidence": "from $30 to $8"
+    },
+    {
+     "question": "And what numbers did he give for that in 2024?",
+     "evidence": "from $32 to just $8"
+    }
+   ]
+  },
+  {
+   "id": "c02",
+   "turns": [
+    {
+     "question": "Who did the president nominate to the Supreme Court in 2022?",
+     "evidence": "Ketanji Brown Jackson"
+    },
+    {
+     "question": "What jobs did she have before?",
+     "evidence": "A former federal public defender"
+    }
+   ]
+  },
+  {
+   "id": "c03",
+   "turns": [
+    {
+     "question": "What did the president propose about insulin in 2024?",
+     "evidence": "cap the cost of insulin at $35 a month for every American"
+    },
+    {
+     "question": "What did he say it costs drug companies to make, in 2023?",
+     "evidence": "It costs drug companies just $10 a vial to make"
+    }
+   ]
+  },
+  {
+   "id": "c04",
+   "turns": [
+    {
+     "question": "What is the goal of the Cancer Moonshot according to the 2022 speech?",
+     "evidence": "cut the cancer death rate by at least 50% over the next 25 years"
+    },
+    {
+     "question": "Did he repeat that goal in 2023?",
+     "evidence": "cut the cancer death rate by at least 50 percent over the next 25 years"
+    }
+   ]
+  },
+  {
+   "id": "c05",
+   "turns": [
+    {
+     "question": "Where is Intel building its semiconductor mega site, according to the 2022 speech?",
+     "evidence": "20 miles east of Columbus, Ohio"
+    },
+    {
+     "question": "How many jobs did the 2023 speech say it will create?",
+     "evidence": "That'll create 10,000 jobs"
+    }
+   ]
+  },
+  {
+   "id": "c06",
+   "turns": [
+    {
+     "question": "What did the president say about the average federal tax rate of billionaires in 2024?",
+     "evidence": "8.2 percent"
+    },
+    {
+     "question": "What did he propose about it in 2023?",
+     "evidence": "billionaire minimum tax"
+    }
+   ]
+  },
+  {
+   "id": "c07",
+   "turns": [
+    {
+     "question": "What did the president say Putin did six days before the 2022 speech?",
+     "evidence": "sought to shake the foundations of the free world"
+    },
+    {
+     "question": "What warning about him did he give in 2024?",
+     "evidence": "thinks Putin will stop at Ukraine, I assure you, he will not"
+    }
+   ]
+  },
+  {
+   "id": "c08",
+   "turns": [
+    {
+     "question": "Which country joined NATO on the morning of the 2024 speech?",
+     "evidence": "Sweden officially joined NATO"
+    },
+    {
+     "question": "Which country joined the year before?",
+     "evidence": "We welcomed Finland to the Alliance last year"
+    }
+   ]
+  },
+  {
+   "id": "c09",
+   "turns": [
+    {
+     "question": "How many more asylum officers does the border bill described in 2024 add?",
+     "evidence": "4,300 more asylum officers"
+    },
+    {
+     "question": "And how many immigration judges?",
+     "evidence": "100 more immigration judges"
+    }
+   ]
+  },
+  {
+   "id": "c10",
+   "turns": [
+    {
+     "question": "What did the president say about the trade deficit with China in 2024?",
+     "evidence": "our trade deficit with China is down to the lowest point in over a decade"
+    },
+    {
+     "question": "What did he say he told Xi Jinping in 2022?",
+     "evidence": "it is never a good bet to bet against the American people"
+    }
+   ]
+  }
+ ],
+ "unanswerable": [
+  {
+   "id": "u01",
+   "question": "What did the president say about NASA's plan to send astronauts to Mars?"
+  },
+  {
+   "id": "u02",
+   "question": "What is Event-Horizon?"
+  },
+  {
+   "id": "u03",
+   "question": "What did the president say about regulating Bitcoin and other cryptocurrencies?"
+  },
+  {
+   "id": "u04",
+   "question": "How much funding did the president promise for the International Space Station?"
+  },
+  {
+   "id": "u05",
+   "question": "What did the president say about the 2028 Olympic Games in Los Angeles?"
+  },
+  {
+   "id": "u06",
+   "question": "What did the president say about banning TikTok?"
+  },
+  {
+   "id": "u07",
+   "question": "What did the president say about Federal Reserve Chair Jerome Powell?"
+  },
+  {
+   "id": "u08",
+   "question": "Who won the 2022 FIFA World Cup?"
+  },
+  {
+   "id": "u09",
+   "question": "What did the president say about investing in quantum computing?"
+  },
+  {
+   "id": "u10",
+   "question": "Which team won the Super Bowl mentioned in the speech?"
+  },
+  {
+   "id": "u11",
+   "question": "What did the president say about Taylor Swift's concert tour?"
+  },
+  {
+   "id": "u12",
+   "question": "What is the president's favorite movie?"
+  }
+ ]
+}
