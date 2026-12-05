@@ -1,0 +1,1809 @@
+{
+  "sources": [
+    "data/2022_state_of_the_union.txt",
+    "data/2023_state_of_the_union.txt",
+    "data/2024_state_of_the_union.txt"
+  ],
+  "chunking": {
+    "splitter": "CharacterTextSplitter",
+    "chunk_size": 1000,
+    "chunk_overlap": 200
+  },
+  "items": [
+    {
+      "id": "h001",
+      "question": "Which country officially joined NATO on the morning of the speech?",
+      "evidence": "Sweden officially joined NATO",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        105
+      ]
+    },
+    {
+      "id": "h002",
+      "question": "Which Republican president famously demanded that the Soviet leader remove a barrier in Berlin?",
+      "evidence": "tear down this wall",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        105
+      ]
+    },
+    {
+      "id": "h003",
+      "question": "Who is the social worker from Alabama whose fertility treatments were halted by a court?",
+      "evidence": "Latorya Beasley",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        108
+      ]
+    },
+    {
+      "id": "h004",
+      "question": "Why did Kate Cox and her husband have to leave Texas?",
+      "evidence": "Kate and her husband had to leave the state",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        109
+      ]
+    },
+    {
+      "id": "h005",
+      "question": "How many new jobs were created in just three years?",
+      "evidence": "15 million new jobs",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        112,
+        113
+      ]
+    },
+    {
+      "id": "h006",
+      "question": "How far has the rise in consumer prices fallen?",
+      "evidence": "Inflation has dropped from 9% to 3%",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        113
+      ]
+    },
+    {
+      "id": "h007",
+      "question": "How many Americans are starting small businesses?",
+      "evidence": "16 million Americans are starting small businesses",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        113
+      ]
+    },
+    {
+      "id": "h008",
+      "question": "How many new manufacturing jobs have been created?",
+      "evidence": "800,000 new manufacturing jobs",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        113
+      ]
+    },
+    {
+      "id": "h009",
+      "question": "What has happened to the difference in wealth between races?",
+      "evidence": "The racial wealth gap is the smallest",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        113
+      ]
+    },
+    {
+      "id": "h010",
+      "question": "What has the Chips and Science Act done for research and development?",
+      "evidence": "Chips and Science Act",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        114
+      ]
+    },
+    {
+      "id": "h011",
+      "question": "How much private money has gone into green power and advanced factories?",
+      "evidence": "$650 Billion of private sector investments",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        115
+      ]
+    },
+    {
+      "id": "h012",
+      "question": "How many projects have been announced under the Bipartisan Infrastructure Law?",
+      "evidence": "46,000 new projects",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        115
+      ]
+    },
+    {
+      "id": "h013",
+      "question": "What is being done so every child can drink clean water?",
+      "evidence": "Removing poisonous lead pipes",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        115
+      ]
+    },
+    {
+      "id": "h014",
+      "question": "What happened to the auto plant in Belvidere, Illinois?",
+      "evidence": "auto factory is re-opening",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        116
+      ]
+    },
+    {
+      "id": "h015",
+      "question": "Who leads the autoworkers' union and was a guest at the speech?",
+      "evidence": "Shawn Fain",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        117
+      ]
+    },
+    {
+      "id": "h016",
+      "question": "Which president was the first to join striking workers on the line?",
+      "evidence": "walk a picket line",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        117
+      ]
+    },
+    {
+      "id": "h017",
+      "question": "How much do seniors with diabetes pay for insulin now?",
+      "evidence": "only have to pay $35 a month",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        119
+      ]
+    },
+    {
+      "id": "h018",
+      "question": "How much does letting the government health program bargain over medicine prices save the budget?",
+      "evidence": "cutting the federal deficit by $160 Billion",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        119,
+        120
+      ]
+    },
+    {
+      "id": "h019",
+      "question": "How many drugs should Medicare be able to negotiate prices for over the next decade?",
+      "evidence": "500 drugs over the next decade",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        120
+      ]
+    },
+    {
+      "id": "h020",
+      "question": "What is the yearly ceiling on medication spending for older people in the federal insurance program?",
+      "evidence": "$2,000 a year even for expensive cancer drugs",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        120
+      ]
+    },
+    {
+      "id": "h021",
+      "question": "How many people can no longer be denied health insurance because of pre-existing conditions?",
+      "evidence": "Over one hundred million",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        120,
+        121
+      ]
+    },
+    {
+      "id": "h022",
+      "question": "Who is leading the White House Initiative on Women's Health Research?",
+      "evidence": "led by Jill",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        121,
+        122
+      ]
+    },
+    {
+      "id": "h023",
+      "question": "What help is proposed for people buying their first house?",
+      "evidence": "$400 a month for the next two years",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        122
+      ]
+    },
+    {
+      "id": "h024",
+      "question": "Which fees is the administration eliminating for federally backed mortgages?",
+      "evidence": "title insurance fees",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        122
+      ]
+    },
+    {
+      "id": "h025",
+      "question": "How many housing units has federal financing helped build?",
+      "evidence": "1.7 million housing units",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        123
+      ]
+    },
+    {
+      "id": "h026",
+      "question": "What does the president want for the early education of three and four year olds?",
+      "evidence": "pre-school for 3- and 4-year-olds",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        78,
+        123
+      ]
+    },
+    {
+      "id": "h027",
+      "question": "Who is Keenan Jones?",
+      "evidence": "Keenan Jones a public-school educator in Minnesota",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        124
+      ]
+    },
+    {
+      "id": "h028",
+      "question": "By how much has the president already reduced the national budget shortfall?",
+      "evidence": "cut the federal deficit by over one trillion dollars",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        125
+      ]
+    },
+    {
+      "id": "h029",
+      "question": "Who will not pay an additional penny in federal taxes under the plan?",
+      "evidence": "nobody earning less than $400,000",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        22,
+        67,
+        68,
+        126
+      ]
+    },
+    {
+      "id": "h030",
+      "question": "What did the pandemic-era credit for families with kids do to poverty among children?",
+      "evidence": "cut child poverty in HALF",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        126,
+        127
+      ]
+    },
+    {
+      "id": "h031",
+      "question": "How many of the biggest companies paid zero in federal income taxes in 2020?",
+      "evidence": "55 of the biggest companies",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        67,
+        127
+      ]
+    },
+    {
+      "id": "h032",
+      "question": "What should the lowest rate large firms are required to pay be raised to?",
+      "evidence": "corporate minimum tax to at least 21%",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        127
+      ]
+    },
+    {
+      "id": "h033",
+      "question": "What is the average federal tax rate for billionaires?",
+      "evidence": "8.2 percent",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        128
+      ]
+    },
+    {
+      "id": "h034",
+      "question": "What minimum tax has been proposed for billionaires?",
+      "evidence": "minimum tax of 25% for billionaires",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        128
+      ]
+    },
+    {
+      "id": "h035",
+      "question": "What will the president do if lawmakers try to reduce pensions for retirees?",
+      "evidence": "If anyone here tries to cut Social Security",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        129
+      ]
+    },
+    {
+      "id": "h036",
+      "question": "Whose bill would put a stop to shrinkflation?",
+      "evidence": "Senator Bob Casey",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        130
+      ]
+    },
+    {
+      "id": "h037",
+      "question": "How much are credit card late fees being cut?",
+      "evidence": "from $32 to just $8",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        130
+      ]
+    },
+    {
+      "id": "h038",
+      "question": "How many border security agents would the bipartisan deal hire?",
+      "evidence": "1,500 more border security agents",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        131
+      ]
+    },
+    {
+      "id": "h039",
+      "question": "How many more asylum officers would the border bill add?",
+      "evidence": "4,300 more asylum officers",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        131
+      ]
+    },
+    {
+      "id": "h040",
+      "question": "Which organizations backed the immigration enforcement legislation?",
+      "evidence": "The Border Patrol Union endorsed the bill",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        132
+      ]
+    },
+    {
+      "id": "h041",
+      "question": "What anniversary of the civil rights march across a bridge in Alabama fell on the day of the speech?",
+      "evidence": "59 years ago today in Selma",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        134
+      ]
+    },
+    {
+      "id": "h042",
+      "question": "Who is Betty May Fikes?",
+      "evidence": "Voice of Selma",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        135
+      ]
+    },
+    {
+      "id": "h043",
+      "question": "Which voting rights bills does the president want Congress to pass?",
+      "evidence": "John Lewis Voting Rights Act",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        36,
+        135,
+        136
+      ]
+    },
+    {
+      "id": "h044",
+      "question": "What is the target for reducing greenhouse gas output?",
+      "evidence": "cutting our carbon emissions in half by 2030",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        136
+      ]
+    },
+    {
+      "id": "h045",
+      "question": "How many young people will the Climate Corps put to work?",
+      "evidence": "20,000 young people",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        137
+      ]
+    },
+    {
+      "id": "h046",
+      "question": "What happened to the number of killings last year?",
+      "evidence": "murder rate saw the sharpest decrease in history",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        138
+      ]
+    },
+    {
+      "id": "h047",
+      "question": "What has the president done about marijuana?",
+      "evidence": "federal classification of marijuana",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        138
+      ]
+    },
+    {
+      "id": "h048",
+      "question": "What new White House office run by the Vice President deals with firearm deaths?",
+      "evidence": "Office of Gun Violence Prevention",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        139
+      ]
+    },
+    {
+      "id": "h049",
+      "question": "What happened at the elementary school in Uvalde, Texas?",
+      "evidence": "murdered with 21 classmates and teachers",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        139
+      ]
+    },
+    {
+      "id": "h050",
+      "question": "How many hostages did Hamas take on October 7th?",
+      "evidence": "250 hostages taken",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        141
+      ]
+    },
+    {
+      "id": "h051",
+      "question": "How will food and supplies be delivered by sea to people in the Palestinian coastal territory?",
+      "evidence": "temporary pier in the Mediterranean",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        143
+      ]
+    },
+    {
+      "id": "h052",
+      "question": "How long would the proposed ceasefire last?",
+      "evidence": "at least six weeks",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        142
+      ]
+    },
+    {
+      "id": "h053",
+      "question": "What military action was taken against the Yemen-based rebel group attacking ships?",
+      "evidence": "degrade Houthi capabilities",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        144
+      ]
+    },
+    {
+      "id": "h054",
+      "question": "What has happened to the trade deficit with China?",
+      "evidence": "trade deficit with China is down",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        145
+      ]
+    },
+    {
+      "id": "h055",
+      "question": "What does the president want to ban related to A.I.?",
+      "evidence": "Ban A.I. voice impersonation",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        146
+      ]
+    },
+    {
+      "id": "h056",
+      "question": "Which law helps former service members who were exposed to poisons?",
+      "evidence": "PACT Act",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        93,
+        146
+      ]
+    },
+    {
+      "id": "h057",
+      "question": "What is the health research agency ARPA-H meant to do?",
+      "evidence": "ARPA-H",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        45,
+        46,
+        93,
+        147
+      ]
+    },
+    {
+      "id": "h058",
+      "question": "In which towns was the president raised?",
+      "evidence": "Scranton, Pennsylvania",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        9,
+        148
+      ]
+    },
+    {
+      "id": "h059",
+      "question": "How many bipartisan bills has the president signed?",
+      "evidence": "over 400 bipartisan bills",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        146
+      ]
+    },
+    {
+      "id": "h060",
+      "question": "Which Scandinavian country joined the military alliance a year before Sweden?",
+      "evidence": "We welcomed Finland",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        105
+      ]
+    },
+    {
+      "id": "h061",
+      "question": "How large was the Russian leader's war chest that the sanctions made worthless?",
+      "evidence": "$630 Billion",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        3
+      ]
+    },
+    {
+      "id": "h062",
+      "question": "What did the government decide to do about Russian planes using U.S. skies?",
+      "evidence": "closing off American air space to all Russian flights",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        4
+      ]
+    },
+    {
+      "id": "h063",
+      "question": "How much value has the Ruble lost?",
+      "evidence": "The Ruble has lost 30% of its value",
+      "type": "lexical",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        4
+      ]
+    },
+    {
+      "id": "h064",
+      "question": "How many barrels of oil did the U.S. and its partners agree to release from reserves?",
+      "evidence": "60 Million barrels",
+      "type": "lexical",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        7
+      ]
+    },
+    {
+      "id": "h065",
+      "question": "How much direct aid was being given to the Eastern European country under invasion?",
+      "evidence": "$1 Billion in direct assistance to Ukraine",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        5
+      ]
+    },
+    {
+      "id": "h066",
+      "question": "Which countries on the alliance's eastern flank got American ground forces and aircraft?",
+      "evidence": "Poland, Romania, Latvia, Lithuania, and Estonia",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "h067",
+      "question": "Who will go after the yachts and luxury apartments of Russian oligarchs?",
+      "evidence": "dedicated task force to go after the crimes of Russian oligarchs",
+      "type": "lexical",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        4
+      ]
+    },
+    {
+      "id": "h068",
+      "question": "How fast did the economy expand in the year before the speech?",
+      "evidence": "5.7% last year",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        11
+      ]
+    },
+    {
+      "id": "h069",
+      "question": "How many new jobs did the economy create last year, more than ever in one year?",
+      "evidence": "6.5 Million new jobs",
+      "type": "lexical",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        10,
+        11
+      ]
+    },
+    {
+      "id": "h070",
+      "question": "Where does America's infrastructure rank globally?",
+      "evidence": "ranked 13th in the world",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        12
+      ]
+    },
+    {
+      "id": "h071",
+      "question": "How many miles of highway and how many bridges will be fixed this year?",
+      "evidence": "65,000 miles of highway and 1,500 bridges",
+      "type": "lexical",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        13,
+        14
+      ]
+    },
+    {
+      "id": "h072",
+      "question": "How much is Intel investing in its semiconductor mega site near Columbus, Ohio?",
+      "evidence": "$20 billion semiconductor",
+      "type": "lexical",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        15
+      ]
+    },
+    {
+      "id": "h073",
+      "question": "Which tech executive said his company was ready to grow its investment to $100 billion?",
+      "evidence": "Pat Gelsinger",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        16
+      ]
+    },
+    {
+      "id": "h074",
+      "question": "How much is Ford investing to build electric vehicles?",
+      "evidence": "Ford is investing $11 billion",
+      "type": "lexical",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        17
+      ]
+    },
+    {
+      "id": "h075",
+      "question": "Which Detroit automaker is making the biggest investment in its history in battery-powered cars?",
+      "evidence": "GM is making the largest investment in its history",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        17
+      ]
+    },
+    {
+      "id": "h076",
+      "question": "How many manufacturing jobs were created in America just last year?",
+      "evidence": "369,000 new manufacturing jobs",
+      "type": "lexical",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        17
+      ]
+    },
+    {
+      "id": "h077",
+      "question": "Who is the union steelworker from Pittsburgh honored at the speech?",
+      "evidence": "JoJo Burgess",
+      "type": "lexical",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        17
+      ]
+    },
+    {
+      "id": "h078",
+      "question": "Which senator wants to retire the nickname for the declining industrial Midwest?",
+      "evidence": "Sherrod Brown",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        17
+      ]
+    },
+    {
+      "id": "h079",
+      "question": "How many winners of the top economics prize back the president's plan to tame rising prices?",
+      "evidence": "17 Nobel laureates in economics",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        19
+      ]
+    },
+    {
+      "id": "h080",
+      "question": "Who is Joshua Davis?",
+      "evidence": "a 13-year-old boy named Joshua Davis",
+      "type": "lexical",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        19
+      ]
+    },
+    {
+      "id": "h081",
+      "question": "How much does it cost to manufacture one vial of the diabetes medicine?",
+      "evidence": "$10 a vial",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        19,
+        20,
+        63
+      ]
+    },
+    {
+      "id": "h082",
+      "question": "How much could families save on their power bills each year by fighting climate change?",
+      "evidence": "cut energy costs for families an average of $500 a year",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        21
+      ]
+    },
+    {
+      "id": "h083",
+      "question": "How much do some families pay per year for child care per child?",
+      "evidence": "$14,000 a year for child care per child",
+      "type": "lexical",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        21,
+        22
+      ]
+    },
+    {
+      "id": "h084",
+      "question": "What is the most share of their earnings that working families should spend on looking after young kids?",
+      "evidence": "more than 7% of their income",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        22
+      ]
+    },
+    {
+      "id": "h085",
+      "question": "How many nations agreed on a worldwide floor for company taxes?",
+      "evidence": "130 countries",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        23
+      ]
+    },
+    {
+      "id": "h086",
+      "question": "What new role was announced to go after people who stole COVID relief money?",
+      "evidence": "chief prosecutor for pandemic fraud",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        24
+      ]
+    },
+    {
+      "id": "h087",
+      "question": "By how much did foreign-owned ocean carriers hike their rates during the pandemic?",
+      "evidence": "1,000%",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        25
+      ]
+    },
+    {
+      "id": "h088",
+      "question": "What will change for elder care facilities bought up by Wall Street firms?",
+      "evidence": "higher standards for nursing homes",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        25,
+        26
+      ]
+    },
+    {
+      "id": "h089",
+      "question": "What minimum wage does the president want?",
+      "evidence": "$15 an hour",
+      "type": "lexical",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        26
+      ]
+    },
+    {
+      "id": "h090",
+      "question": "What does the First Lady call America's best-kept secret?",
+      "evidence": "community colleges",
+      "type": "lexical",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        26
+      ]
+    },
+    {
+      "id": "h091",
+      "question": "How well does the antiviral tablet keep coronavirus patients out of the hospital?",
+      "evidence": "reduces your chances of ending up in the hospital by 90%",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        29
+      ]
+    },
+    {
+      "id": "h092",
+      "question": "What is the Test to Treat initiative?",
+      "evidence": "Test to Treat",
+      "type": "lexical",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        29
+      ]
+    },
+    {
+      "id": "h093",
+      "question": "Where can people order more free coronavirus tests?",
+      "evidence": "covidtests.gov",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        30
+      ]
+    },
+    {
+      "id": "h094",
+      "question": "How quickly could new shots be rolled out against future variants?",
+      "evidence": "within 100 days",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        30
+      ]
+    },
+    {
+      "id": "h095",
+      "question": "How many vaccine doses has the U.S. shipped abroad, and to how many nations?",
+      "evidence": "475 Million vaccine doses to 112 countries",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        32
+      ]
+    },
+    {
+      "id": "h096",
+      "question": "Which two New York City officers were killed answering an emergency call?",
+      "evidence": "Officer Wilbert Mora",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        32
+      ]
+    },
+    {
+      "id": "h097",
+      "question": "How much did the American Rescue Plan give cities, states and counties to hire more police?",
+      "evidence": "$350 Billion",
+      "type": "lexical",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        34
+      ]
+    },
+    {
+      "id": "h098",
+      "question": "What does the president want done about untraceable firearms assembled at home?",
+      "evidence": "ghost guns",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        34,
+        35
+      ]
+    },
+    {
+      "id": "h099",
+      "question": "Which retiring member of the nation's highest court did the president thank?",
+      "evidence": "Justice Stephen Breyer",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        36
+      ]
+    },
+    {
+      "id": "h100",
+      "question": "What did the president say about Ketanji Brown Jackson?",
+      "evidence": "Ketanji Brown Jackson",
+      "type": "lexical",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        36,
+        37
+      ]
+    },
+    {
+      "id": "h101",
+      "question": "What has been set up with Mexico and Guatemala at the border?",
+      "evidence": "joint patrols with Mexico and Guatemala",
+      "type": "lexical",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        37
+      ]
+    },
+    {
+      "id": "h102",
+      "question": "How many people recovering from addiction did the president celebrate?",
+      "evidence": "23 million Americans in recovery",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        41
+      ]
+    },
+    {
+      "id": "h103",
+      "question": "Which whistleblower about online platforms' harms to kids was a guest?",
+      "evidence": "Frances Haugen",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        42
+      ]
+    },
+    {
+      "id": "h104",
+      "question": "What killed Sergeant First Class Heath Robinson?",
+      "evidence": "cancer from prolonged exposure to burn pits",
+      "type": "lexical",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        44
+      ]
+    },
+    {
+      "id": "h105",
+      "question": "How many breathing-related cancers will now make veterans eligible for benefits?",
+      "evidence": "nine respiratory cancers",
+      "type": "paraphrase",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        44,
+        45
+      ]
+    },
+    {
+      "id": "h106",
+      "question": "What reduction in the cancer death rate is the Moonshot aiming for?",
+      "evidence": "cut the cancer death rate by at least 50",
+      "type": "lexical",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        45,
+        97
+      ]
+    },
+    {
+      "id": "h107",
+      "question": "How many bipartisan bills did the president sign into law last year?",
+      "evidence": "80 bipartisan bills",
+      "type": "lexical",
+      "source": "2022_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        40
+      ]
+    },
+    {
+      "id": "h108",
+      "question": "Who became the new Speaker of the House in the 118th Congress?",
+      "evidence": "Kevin McCarthy",
+      "type": "lexical",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        49
+      ]
+    },
+    {
+      "id": "h109",
+      "question": "Which New York congressman made history as the first African American to lead House Democrats?",
+      "evidence": "Hakeem Jeffries",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        49
+      ]
+    },
+    {
+      "id": "h110",
+      "question": "How many jobs were created during the first two years of the term?",
+      "evidence": "a record 12 million new jobs",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        50
+      ]
+    },
+    {
+      "id": "h111",
+      "question": "What was the unemployment rate at the time of the speech?",
+      "evidence": "3.4 percent",
+      "type": "lexical",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        54
+      ]
+    },
+    {
+      "id": "h112",
+      "question": "How much have fuel prices at the pump dropped from their high point?",
+      "evidence": "gas prices are down $1.50 a gallon",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        55
+      ]
+    },
+    {
+      "id": "h113",
+      "question": "How many people applied to launch new companies over the last two years?",
+      "evidence": "10 million Americans applied to start a new small business",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        55
+      ]
+    },
+    {
+      "id": "h114",
+      "question": "What share of global semiconductor output did the U.S. once have?",
+      "evidence": "nearly 40 percent of the world's chips",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        56
+      ]
+    },
+    {
+      "id": "h115",
+      "question": "How many chips can a modern car need?",
+      "evidence": "up to 3,000 chips each",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        56
+      ]
+    },
+    {
+      "id": "h116",
+      "question": "How much have companies committed to put into U.S. factories over the last two years?",
+      "evidence": "$300 billion in investments",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        57
+      ]
+    },
+    {
+      "id": "h117",
+      "question": "How much will the jobs at Intel's Ohio factories pay?",
+      "evidence": "Jobs paying $130,000 a year",
+      "type": "lexical",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        57
+      ]
+    },
+    {
+      "id": "h118",
+      "question": "Since which earlier program is the infrastructure law the biggest investment of its kind?",
+      "evidence": "Interstate Highway system",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        58
+      ]
+    },
+    {
+      "id": "h119",
+      "question": "How many infrastructure projects have already been funded?",
+      "evidence": "over 20,000 projects",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        58
+      ]
+    },
+    {
+      "id": "h120",
+      "question": "What is the Brent Spence bridge?",
+      "evidence": "Brent Spence bridge between Kentucky and Ohio",
+      "type": "lexical",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        59
+      ]
+    },
+    {
+      "id": "h121",
+      "question": "What is the name of the ironworker who can't wait to build the new bridge?",
+      "evidence": "named Saria",
+      "type": "lexical",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        60
+      ]
+    },
+    {
+      "id": "h122",
+      "question": "How many homes and schools are getting toxic water lines replaced?",
+      "evidence": "10 million homes--and 400,000 schools",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        60
+      ]
+    },
+    {
+      "id": "h123",
+      "question": "Why should no parent have to drive to a fast-food restaurant's lot at night?",
+      "evidence": "McDonald's parking lot",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        60,
+        61
+      ]
+    },
+    {
+      "id": "h124",
+      "question": "What new rule covers lumber, glass and drywall in federally funded building work?",
+      "evidence": "construction materials used in Federal infrastructure projects to be made in America",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        61
+      ]
+    },
+    {
+      "id": "h125",
+      "question": "How much can families save with credits for buying EVs and efficient appliances?",
+      "evidence": "more than $1,000 a year",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        66
+      ]
+    },
+    {
+      "id": "h126",
+      "question": "How much did the oil industry earn last year?",
+      "evidence": "Last year they made $200 billion",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        68
+      ]
+    },
+    {
+      "id": "h127",
+      "question": "What does the president propose for the tax firms pay when they repurchase their own shares?",
+      "evidence": "quadruple the tax on corporate stock buybacks",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        68
+      ]
+    },
+    {
+      "id": "h128",
+      "question": "How much will going after rich people who dodge taxes reduce the deficit?",
+      "evidence": "$114 billion",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        69
+      ]
+    },
+    {
+      "id": "h129",
+      "question": "By how much has the administration shrunk the deficit in two years?",
+      "evidence": "$1.7 trillion",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        69
+      ]
+    },
+    {
+      "id": "h130",
+      "question": "What share of the entire national debt did the previous administration add?",
+      "evidence": "Nearly 25 percent of the entire national debt",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        69
+      ]
+    },
+    {
+      "id": "h131",
+      "question": "What do some Republicans want to happen to Medicare and Social Security every 5 years?",
+      "evidence": "sunset every 5 years",
+      "type": "lexical",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        70
+      ]
+    },
+    {
+      "id": "h132",
+      "question": "How long would the president's plan keep the Medicare trust fund solvent?",
+      "evidence": "at least two decades",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        72
+      ]
+    },
+    {
+      "id": "h133",
+      "question": "How many unexpected medical bills are being stopped each month?",
+      "evidence": "1 million surprise bills a month",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        73
+      ]
+    },
+    {
+      "id": "h134",
+      "question": "What can people now buy without a prescription to help with hearing loss?",
+      "evidence": "hearing aids over-the-counter",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        73
+      ]
+    },
+    {
+      "id": "h135",
+      "question": "By how much did a bipartisan bill cut shipping costs?",
+      "evidence": "cut shipping costs by 90 percent",
+      "type": "lexical",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        73
+      ]
+    },
+    {
+      "id": "h136",
+      "question": "How much are consumers saving each year from lower bank overdraft fees?",
+      "evidence": "saving consumers more than $1 billion a year",
+      "type": "lexical",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        74
+      ]
+    },
+    {
+      "id": "h137",
+      "question": "By what percentage are credit card late fees being cut?",
+      "evidence": "credit card late fees by 75 percent",
+      "type": "lexical",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        74
+      ]
+    },
+    {
+      "id": "h138",
+      "question": "What surprise charges at hotels would the new bill ban?",
+      "evidence": "resort fees",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        75
+      ]
+    },
+    {
+      "id": "h139",
+      "question": "What would airlines be barred from charging parents who want to be seated next to their kids?",
+      "evidence": "$50 roundtrip for families just to sit together",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        75
+      ]
+    },
+    {
+      "id": "h140",
+      "question": "How many workers had to sign agreements stopping them from moving to a rival employer?",
+      "evidence": "30 million workers had to sign non-compete agreements",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        76
+      ]
+    },
+    {
+      "id": "h141",
+      "question": "What does Jill say happens to us if another nation out-educates us?",
+      "evidence": "out-compete us",
+      "type": "lexical",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        78
+      ]
+    },
+    {
+      "id": "h142",
+      "question": "By how much have COVID deaths fallen?",
+      "evidence": "COVID deaths are down nearly 90 percent",
+      "type": "lexical",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        80
+      ]
+    },
+    {
+      "id": "h143",
+      "question": "How much do taxpayers get back for every dollar spent going after fraud?",
+      "evidence": "at least 10 times as much",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        81
+      ]
+    },
+    {
+      "id": "h144",
+      "question": "Whose parents attended after their son was killed by police in Memphis?",
+      "evidence": "Tyre Nichols",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        82
+      ]
+    },
+    {
+      "id": "h145",
+      "question": "Which police tactics did an executive order for federal officers prohibit?",
+      "evidence": "Banning chokeholds--restricting no-knock warrants",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        84
+      ]
+    },
+    {
+      "id": "h146",
+      "question": "Who disarmed a gunman at a dance studio during Lunar New Year?",
+      "evidence": "Brandon Tsay",
+      "type": "lexical",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        86
+      ]
+    },
+    {
+      "id": "h147",
+      "question": "What happened to mass shootings after the assault weapons ban expired?",
+      "evidence": "mass shootings tripled",
+      "type": "lexical",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        86
+      ]
+    },
+    {
+      "id": "h148",
+      "question": "How much fentanyl has been seized in the last several months?",
+      "evidence": "23,000 pounds of fentanyl",
+      "type": "lexical",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        87
+      ]
+    },
+    {
+      "id": "h149",
+      "question": "How much has unlawful migration from four Latin American countries fallen under the new border plan?",
+      "evidence": "97 percent",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        87
+      ]
+    },
+    {
+      "id": "h150",
+      "question": "How many Americans does the synthetic opioid kill each year?",
+      "evidence": "more than 70,000 Americans a year",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        94,
+        95
+      ]
+    },
+    {
+      "id": "h151",
+      "question": "How many veterans are lost to suicide every day?",
+      "evidence": "17 veterans a day",
+      "type": "lexical",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        96
+      ]
+    },
+    {
+      "id": "h152",
+      "question": "What happened to Ava, the little girl with kidney cancer?",
+      "evidence": "Ava beat the odds",
+      "type": "lexical",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        98
+      ]
+    },
+    {
+      "id": "h153",
+      "question": "Which global HIV/AIDS program is held up as a model for ending cancer?",
+      "evidence": "PEPFAR",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        99
+      ]
+    },
+    {
+      "id": "h154",
+      "question": "Who is the then-Speaker's husband who was attacked in their home?",
+      "evidence": "Paul Pelosi",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        100
+      ]
+    },
+    {
+      "id": "h155",
+      "question": "Which father from New Hampshire lost his daughter to an overdose?",
+      "evidence": "a father named Doug from Newton, New Hampshire",
+      "type": "lexical",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        94
+      ]
+    },
+    {
+      "id": "h156",
+      "question": "Which age group got enhanced background checks under the gun safety law?",
+      "evidence": "enhanced background checks for 18- to 21-year-olds",
+      "type": "lexical",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        85
+      ]
+    },
+    {
+      "id": "h157",
+      "question": "Which diplomat representing the war-torn country attended again a year later?",
+      "evidence": "Ukraine's Ambassador to the United States",
+      "type": "paraphrase",
+      "source": "2023_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        90
+      ]
+    },
+    {
+      "id": "h158",
+      "question": "Which state's highest court halted fertility treatments?",
+      "evidence": "Alabama Supreme Court shut down IVF",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        108
+      ]
+    },
+    {
+      "id": "h159",
+      "question": "What did the president say his predecessor told the Russian leader?",
+      "evidence": "Do whatever the hell you want",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        105
+      ]
+    },
+    {
+      "id": "h160",
+      "question": "What happened at the Capitol three years before the speech?",
+      "evidence": "Insurrectionists stormed this very Capitol",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        106
+      ]
+    },
+    {
+      "id": "h161",
+      "question": "What is being done about property owners who collude to raise what tenants pay?",
+      "evidence": "big landlords who break antitrust laws",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        122,
+        123
+      ]
+    },
+    {
+      "id": "h162",
+      "question": "What did the president say about snack bags that contain less?",
+      "evidence": "fewer chips in it",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        130
+      ]
+    },
+    {
+      "id": "h163",
+      "question": "How much a year are families saved by ending hidden charges?",
+      "evidence": "saving American families $20 billion a year",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        130,
+        131
+      ]
+    },
+    {
+      "id": "h164",
+      "question": "How many cases are waiting in immigration courts?",
+      "evidence": "backload of 2 million cases",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        131
+      ]
+    },
+    {
+      "id": "h165",
+      "question": "How quickly would asylum claims be decided under the new policies?",
+      "evidence": "resolve cases in 6 months instead of 6 years",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        131
+      ]
+    },
+    {
+      "id": "h166",
+      "question": "Which singer from the bloody 1965 civil rights march was a guest?",
+      "evidence": "Betty May Fikes",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        135
+      ]
+    },
+    {
+      "id": "h167",
+      "question": "What share of the country's land and water does the administration aim to protect by 2030?",
+      "evidence": "Conserving 30%",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        136,
+        137
+      ]
+    },
+    {
+      "id": "h168",
+      "question": "How much did homicides rise the year before the president took office?",
+      "evidence": "murders went up 30% nationwide",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        137
+      ]
+    },
+    {
+      "id": "h169",
+      "question": "How many people were killed in the October 7th attack on Israel?",
+      "evidence": "1,200 innocent people",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        140,
+        141
+      ]
+    },
+    {
+      "id": "h170",
+      "question": "How many Palestinians have been killed in the war?",
+      "evidence": "More than 30,000 Palestinians have been killed",
+      "type": "lexical",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        142
+      ]
+    },
+    {
+      "id": "h171",
+      "question": "What does the president see as the only lasting answer for Israelis and Palestinians?",
+      "evidence": "two-state solution",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        143,
+        144
+      ]
+    },
+    {
+      "id": "h172",
+      "question": "What coalition protects shipping in the waterway between Africa and Arabia?",
+      "evidence": "freedom of navigation in the Red Sea",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        144
+      ]
+    },
+    {
+      "id": "h173",
+      "question": "How does the president respond to concerns about how old he is?",
+      "evidence": "I know I may not look like it",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        147
+      ]
+    },
+    {
+      "id": "h174",
+      "question": "At what age did the president first win a seat in the Senate?",
+      "evidence": "elected United States Senator at 29",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        148
+      ]
+    },
+    {
+      "id": "h175",
+      "question": "Whose assassinations inspired the president to pursue public service?",
+      "evidence": "Dr. King and Bobby Kennedy",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        148
+      ]
+    },
+    {
+      "id": "h176",
+      "question": "How many people have had their student debt burdens reduced?",
+      "evidence": "nearly 4 Million Americans",
+      "type": "paraphrase",
+      "source": "2024_state_of_the_union.txt",
+      "relevant_chunk_ids": [
+        124
+      ]
+    }
+  ]
+}

@@ -16,9 +16,11 @@
 pip install -r requirements.txt
 python eval/evaluate.py                       # free local embeddings (all-MiniLM-L6-v2)
 python eval/evaluate.py --embeddings openai   # text-embedding-3-small, as in the notebook (needs OPENAI_API_KEY)
+python eval/evaluate.py --eval-set eval/eval_set_hard.json   # harder set: 3 speeches, 176 questions
 ```
 
-Results are written to `eval/results_<embeddings>.md` and `.json` (per-query rankings included).
+Results are written to `eval/results_<embeddings>.md` (or `results_hard_<embeddings>.md` for the hard set),
+plus a `.json` with per-query rankings (not committed).
 
 ## Results (local MiniLM embeddings, `results_huggingface.md`)
 
@@ -66,3 +68,24 @@ There was no labeled set in the repo, so `eval_set.json` was built by hand from 
 
 Caveats: one author wrote the questions, the corpus is small (48 chunks), and lexical questions
 naturally favour BM25. Treat the numbers as a sanity check for this document, not a general benchmark.
+
+## The harder set (`eval_set_hard.json`)
+
+The first set turned out to be easy: one 48-chunk speech, and Chroma's top 20 always held the answer. The hard
+set makes retrieval work for it:
+
+- **Three speeches instead of one.** The corpus is the 2022, 2023 and 2024 State of the Union addresses
+  (151 chunks). They cover the same topics (Ukraine, insulin, chips, infrastructure, taxes) with different
+  numbers and stories, so every question has close distractors from the other years. The 2022 text is the
+  copy LangChain's docs use; the 2023 text was converted from the Congressional Record (paragraphs
+  re-joined, page markers removed).
+- **176 questions, 102 of them paraphrased.** It keeps the 60 original questions and adds 116 new ones
+  (47 on 2022, 50 on 2023, 19 more paraphrases on 2024), written the same way: one fact each, with an exact
+  evidence quote.
+- **Cross-speech facts.** A chunk counts as relevant if it contains the evidence quote, in any speech. Nine
+  questions have evidence that appears in two speeches (for example "$10 a vial" for insulin), and either
+  speech's chunk counts. Questions were worded around details unique to one speech where possible.
+- **Extra column: "top-1 from wrong speech".** This is the share of questions where the top chunk came from a
+  different speech than the answer, which shows how often the retriever confuses similar passages across years.
+- **Extra row: dense-weighted hybrid.** RRF with weights 0.3 (BM25) / 0.7 (Chroma), to show the effect of the
+  weight knob. It was not tuned on this set; 0.3/0.7 is just a single alternative setting.

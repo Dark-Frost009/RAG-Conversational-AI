@@ -108,3 +108,26 @@ def test_eval_set_evidence_is_in_corpus(docs):
     assert len(items) >= 50
     for item in items:
         assert any(item["evidence"] in d.page_content for d in docs), item["id"]
+
+
+def test_load_corpus_numbers_chunks_globally_and_tags_source():
+    from rag_retrieval import load_corpus
+
+    paths = [str(ROOT / f"data/{y}_state_of_the_union.txt") for y in (2022, 2023, 2024)]
+    docs = load_corpus(paths)
+    assert [d.metadata[CHUNK_ID] for d in docs] == list(range(len(docs)))
+    assert {d.metadata["source"] for d in docs} == {
+        f"{y}_state_of_the_union.txt" for y in (2022, 2023, 2024)
+    }
+
+
+def test_hard_eval_set_evidence_is_in_corpus():
+    import json
+
+    from rag_retrieval import load_corpus
+
+    data = json.loads((ROOT / "eval/eval_set_hard.json").read_text(encoding="utf-8"))
+    docs = load_corpus([str(ROOT / s) for s in data["sources"]])
+    assert len(data["items"]) >= 150
+    for item in data["items"]:
+        assert any(item["evidence"] in d.page_content for d in docs), item["id"]
