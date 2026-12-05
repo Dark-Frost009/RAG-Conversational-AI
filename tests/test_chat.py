@@ -1,0 +1,99 @@
+"""Offline tests for rag_chat: fake LLM and fake embeddings, no API keys or downloads."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+from langchain_core.embeddings import DeterministicFakeEmbedding
+from langchain_core.language_models.fake_chat_models import FakeListChatModel
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from rag_chat import RAGChat, is_dont_know, load_file, parse_citations, split_documents  # noqa: E402
+from rag_retrieval import RetrievalConfig, load_and_split  # noqa: E402
+
+SPEECHES = [ROOT / f"data/{y}_state_of_the_union.txt" for y in (2022, 2023, 2024)]
+
+
+class RecordingLLM(FakeListChatModel):
+    """FakeListChatModel that remembers the prompts it was sent."""
+
+    calls: list = []
+
+    def invoke(self, messages, *args, **kwargs):
+        self.calls.append(messages)
+        return super().invoke(messages, *args, **kwargs)
+
+
+def make_chat(responses, files=SPEECHES):
+    llm = RecordingLLM(responses=responses, calls=[])
+    chat = RAGChat(llm, DeterministicFakeEmbedding(size=64), RetrievalConfig(mode="hybrid", k=3))
+    chat.add_files(files)
+    return chat, llm
+
+
+def test_parse_citations():
+    assert parse_citations("A [2]. B [1][3]. C [2, 1] and [9].", 3) == [2, 1, 3]
+    assert parse_citations("no citations", 3) == []
+
+
+def test_is_dont_know():
+    assert is_dont_know("I don't know based on the provided documents.")
+    assert not is_dont_know("Sweden joined NATO [1].")
+
+
+def test_txt_chunks_match_retrieval_eval():
+    for path in SPEECHES:
+        mine = split_documents(load_file(path))
+        theirs = load_and_split(str(path))
+        assert [d.page_content for d in mine] == [d.page_content for d in theirs]
+
+
+def test_answer_has_numbered_sources_and_citations():
+    chat, llm = make_chat(["Sweden officially joined NATO [1]."])
+    a = chat.ask("Which country officially joined NATO?")
+    assert a.cited == [1]
+    assert len(a.sources) == 3
+    assert a.cited_sources[0].source.endswith("_state_of_the_union.txt")
+    system_prompt = llm.calls[0][0].content
+    assert "[1] (from " in system_prompt and "Sweden officially joined NATO" in system_prompt
+
+
+def test_follow_up_is_rewritten_before_retrieval():
+    chat, llm = make_chat([
+        "What did the president say about NATO in the 2023 State of the Union?",  # condense
+        "He said NATO is stronger [1].",  # answer
+    ])
+    history = [
+        {"role": "user", "content": "What did the president say about NATO in 2024?"},
+        {"role": "assistant", "content": "Sweden joined NATO [1]."},
+    ]
+    a = chat.ask("what about 2023?", history)
+    assert a.standalone_question.endswith("2023 State of the Union?")
+    # "2023" in the rewritten question focuses retrieval on the 2023 speech.
+    assert {s.source for s in a.sources} == {"2023_state_of_the_union.txt"}
+    # The condense call saw the conversation; the answer call got the standalone question.
+    assert "NATO in 2024" in llm.calls[0][1].content
+    assert llm.calls[1][-1].content == a.standalone_question
+
+
+def test_no_history_means_no_rewrite_call():
+    chat, llm = make_chat(["Answer [1]."])
+    chat.ask("Who is Latorya Beasley?")
+    assert len(llm.calls) == 1
+
+
+def test_focus_sources():
+    chat, _ = make_chat([])
+    assert chat.focus_sources("what about 2022 and 2024?") == [
+        "2022_state_of_the_union.txt", "2024_state_of_the_union.txt"]
+    assert chat.focus_sources("what did he say about the state of the union?") == []
+
+
+def test_empty_collection_says_dont_know():
+    chat, llm = make_chat([], files=[])
+    assert chat.ask("anything?").dont_know
+    assert llm.calls == []
