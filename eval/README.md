@@ -20,6 +20,26 @@ python eval/evaluate.py --embeddings openai   # text-embedding-3-small, as in th
 
 Results are written to `eval/results_<embeddings>.md` and `.json` (per-query rankings included).
 
+## Results (local MiniLM embeddings, `results_huggingface.md`)
+
+| system | recall@1 | recall@3 | recall@5 | MRR@10 |
+|---|---|---|---|---|
+| dense (Chroma only), baseline | 0.700 | 0.950 | 0.967 | 0.827 |
+| hybrid (BM25 + Chroma, RRF) | 0.783 | 0.933 | 0.950 | 0.858 |
+| hybrid + rerank | **0.867** | **0.983** | **1.000** | **0.929** |
+
+What this shows on this document:
+
+- **The reranker is the big win.** It lifts recall@1 from 0.70 to 0.87 and MRR from 0.83 to 0.93, at
+  roughly 1 s per query on CPU for 20 candidates.
+- **Hybrid on its own is a trade-off.** It ranks the answer first more often (recall@1 0.70 to 0.78) thanks
+  to lexical questions (0.66 to 0.91), but on paraphrased questions BM25's misses pull the fused ranking
+  down (MRR 0.86 to 0.73), so recall@3 dips slightly (0.95 to 0.93).
+- **Dense + rerank scores the same as hybrid + rerank here.** With only 48 chunks, Chroma's top 20
+  already holds the answer for every question, so BM25 adds no new candidates for the reranker. On a
+  bigger corpus, where the dense top 20 can miss exact-term matches, hybrid is what keeps them in the pool.
+- OpenAI embeddings (`--embeddings openai`) were not run yet because no API key was available.
+
 ## Metrics
 
 - **recall@k**: share of questions where a chunk containing the answer is in the top k. Every question has

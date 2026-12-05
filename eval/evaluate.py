@@ -118,6 +118,7 @@ def main() -> None:
                                          collection_name=f"eval-{os.getpid()}")
     print(f"indexed in {time.perf_counter() - t0:.1f}s")
     cross_encoder = build_cross_encoder(args.reranker_model)
+    cross_encoder.score([("warm up", "the model before timing")])
 
     def dense():
         return build_dense_retriever(docs, embeddings, max_k, vector_store=vector_store)
