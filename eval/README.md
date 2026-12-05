@@ -132,3 +132,16 @@ python eval/answer_eval.py --limit 30   # quick check on 30 questions
 
 Follow-up cases are the 10 two-turn conversations in `answer_eval_extra.json`; only the second
 question ("what about 2023?") is scored. Results go to `answer_results_<set>.md`.
+
+### Results (`answer_results_hard.md`, gpt-4o-mini answers, gpt-4.1-mini judge)
+
+| system | single-turn correct | faithful | false "I don't know" | follow-up correct |
+|---|---|---|---|---|
+| notebook baseline (Chroma k=3, no memory) | 0.866 | 0.982 | 6.8% | 0.50 |
+| hybrid + rerank, k=4, no memory | | | | 0.50 |
+| hybrid + rerank, k=4 + follow-up memory (app) | **0.940** | **0.997** | **1.7%** | **0.95** |
+
+All 12 unanswerable questions were refused by both systems. Run on commit `cfe35b2`; the only later
+change is one prompt line asking the model to use passages from the document a question names.
+The judge is an LLM and can be lenient (one follow-up answer about the corporate minimum tax was
+graded correct for a question about the billionaire minimum tax), so treat small differences with care.

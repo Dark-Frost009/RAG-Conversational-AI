@@ -55,6 +55,8 @@ Rules:
   for example [1] or [2][3].
 - Questions may be worded differently from the passages: if a passage says what is
   asked in other words, answer from it.
+- Each passage says which document it is from. If the question is about a specific
+  document (for example a year), use only passages from that document.
 - If the passages answer only part of the question, give that part.
 - For a yes/no question, answer yes or no and say what the passages state.
 - Only if no passage is relevant to the question, reply exactly: "{dont_know}"

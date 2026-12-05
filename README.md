@@ -114,6 +114,11 @@ answer supported by the passages the model saw), whether the citations point at 
 the model says "I don't know" for questions the speeches don't answer. It also scores 10 two-turn
 conversations where the second question is a follow-up. See [`eval/README.md`](eval/README.md).
 
+| system | single-turn correct (176) | follow-up correct (10) | false "I don't know" | unanswerable refused (12) |
+|---|---|---|---|---|
+| notebook baseline (Chroma k=3, no memory) | 0.866 | 0.50 | 6.8% | 12/12 |
+| hybrid + rerank + follow-up memory (the app) | **0.940** | **0.95** | **1.7%** | 12/12 |
+
 ## Example
 
 ```
