@@ -1,0 +1,163 @@
+"""Record the README screenshots and demo GIF from the real running app.
+
+    pip install playwright pillow
+    python scripts/record_demo.py                 # uses Microsoft Edge (already on Windows)
+    python scripts/record_demo.py --browser chromium   # after: playwright install chromium
+
+It starts the app on a spare port with your normal settings (OPENAI_API_KEY, or
+LLM_PROVIDER=ollama), asks two questions, and saves into docs/images/:
+  demo.gif          the answer streaming in, then a follow-up question
+  chat.png          a finished answer with its sources opened
+  key-screen.png    what visitors of a public link see first (REQUIRE_OWN_KEY=1)
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import sys
+import time
+import urllib.request
+from io import BytesIO
+from pathlib import Path
+
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "docs" / "images"
+QUESTIONS = ["What did the president say about insulin prices in 2023?", "and in 2024?"]
+GIF_WIDTH = 960
+
+
+def start_app(port: int, **env: str) -> subprocess.Popen:
+    proc = subprocess.Popen(
+        [sys.executable, "-m", "streamlit", "run", str(ROOT / "app.py"),
+         f"--server.port={port}", "--server.headless=true",
+         "--browser.gatherUsageStats=false", "--client.toolbarMode=minimal"],
+        cwd=ROOT, env={**os.environ, "USE_TF": "0", **env},
+    )
+    for _ in range(120):
+        try:
+            urllib.request.urlopen(f"http://localhost:{port}/_stcore/health", timeout=2)
+            return proc
+        except OSError:
+            time.sleep(1)
+    proc.kill()
+    raise SystemExit("The app did not start.")
+
+
+class Recorder:
+    def __init__(self, page):
+        self.page = page
+        self.frames: list[tuple[Image.Image, float]] = []
+
+    def snap(self) -> None:
+        img = Image.open(BytesIO(self.page.screenshot())).convert("RGB")
+        img = img.resize((GIF_WIDTH, round(img.height * GIF_WIDTH / img.width)), Image.LANCZOS)
+        self.frames.append((img, time.monotonic()))
+
+    def hold(self, seconds: float) -> None:
+        self.snap()
+        self.frames.append((self.frames[-1][0], time.monotonic() + seconds))
+
+    def save(self, path: Path) -> None:
+        images, durations = [], []
+        for (img, t), (_, t_next) in zip(self.frames, self.frames[1:] + [(None, None)]):
+            images.append(img)
+            durations.append(int(1000 * ((t_next or t + 2.5) - t)) or 100)
+        # One shared palette keeps the file small and stops colours flickering.
+        palette = images[len(images) // 2].quantize(colors=128, method=Image.Quantize.MEDIANCUT)
+        frames = [im.quantize(palette=palette, dither=Image.Dither.NONE) for im in images]
+        frames[0].save(path, save_all=True, append_images=frames[1:], duration=durations,
+                       loop=0, optimize=True)
+        print(f"saved {path} ({len(frames)} frames, {path.stat().st_size // 1024} KB)")
+
+
+def ask(page, rec: Recorder | None, question: str, n_answers: int) -> None:
+    box = page.get_by_test_id("stChatInputTextArea")
+    box.click()
+    for ch in question:
+        box.type(ch, delay=35)
+        if rec and ch == " ":
+            rec.snap()
+    if rec:
+        rec.snap()
+    box.press("Enter")
+    expanders = page.get_by_test_id("stExpander")
+    deadline = time.monotonic() + 120
+    while expanders.count() < n_answers:  # the sources box appears once the answer is done
+        if time.monotonic() > deadline:
+            raise SystemExit("No answer after 2 minutes. Check the key / Ollama.")
+        if rec:
+            rec.snap()
+        time.sleep(0.15)
+    page.wait_for_timeout(300)
+
+
+def show_last_answer(page) -> None:
+    """Scroll so the last question and answer are at the top, opened sources below."""
+    for _ in range(3):  # Streamlit may nudge the chat back to the bottom; insist a bit
+        page.evaluate("""() => {
+            const msgs = document.querySelectorAll('[data-testid="stChatMessage"]');
+            const target = msgs[Math.max(msgs.length - 2, 0)];  // the follow-up question
+            let box = target.parentElement;
+            while (box && box.scrollHeight <= box.clientHeight + 1) box = box.parentElement;
+            if (box) box.scrollTop += target.getBoundingClientRect().top
+                                      - box.getBoundingClientRect().top - 16;
+        }""")
+        page.wait_for_timeout(400)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--browser", default="msedge", help="msedge, chrome or chromium")
+    parser.add_argument("--executable", help="path to a Chromium-based browser to use instead")
+    parser.add_argument("--port", type=int, default=8599)
+    args = parser.parse_args()
+    OUT.mkdir(parents=True, exist_ok=True)
+
+    with sync_playwright() as p:
+        launch = {"channel": args.browser} if args.browser != "chromium" else {}
+        if args.executable:
+            launch = {"executable_path": args.executable}
+        browser = p.chromium.launch(**launch)
+        page = browser.new_page(viewport={"width": 1280, "height": 800})
+
+        # 1. Normal app: GIF of two questions, then a still with sources open.
+        app = start_app(args.port)
+        try:
+            page.goto(f"http://localhost:{args.port}")
+            page.get_by_test_id("stChatInputTextArea").wait_for(timeout=180_000)
+            page.wait_for_timeout(1500)
+            rec = Recorder(page)
+            rec.hold(1.2)
+            ask(page, rec, QUESTIONS[0], 1)
+            rec.hold(2.0)
+            ask(page, rec, QUESTIONS[1], 2)
+            page.get_by_test_id("stExpander").last.locator("summary").click()
+            page.wait_for_timeout(800)
+            show_last_answer(page)
+            rec.hold(3.5)
+            rec.save(OUT / "demo.gif")
+            page.screenshot(path=str(OUT / "chat.png"))
+            print(f"saved {OUT / 'chat.png'}")
+        finally:
+            app.terminate()
+
+        # 2. Public-link mode: the "bring your own key" screen.
+        app = start_app(args.port + 1, REQUIRE_OWN_KEY="1")
+        try:
+            page.goto(f"http://localhost:{args.port + 1}")
+            page.get_by_text("Your OpenAI API key").wait_for(timeout=60_000)
+            page.wait_for_timeout(800)
+            page.screenshot(path=str(OUT / "key-screen.png"))
+            print(f"saved {OUT / 'key-screen.png'}")
+        finally:
+            app.terminate()
+        browser.close()
+
+
+if __name__ == "__main__":
+    main()

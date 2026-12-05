@@ -11,6 +11,16 @@ services:
       # Taken from your computer's OPENAI_API_KEY, or from a .env file next to this one.
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       - OPENAI_CHAT_MODEL=${OPENAI_CHAT_MODEL:-gpt-4o-mini}
+      # Free local model instead: set LLM_PROVIDER=ollama and run the Ollama app on this computer.
+      - LLM_PROVIDER=${LLM_PROVIDER:-openai}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      # For a public link: visitors bring their own key, or a password plus a question limit.
+      - REQUIRE_OWN_KEY=${REQUIRE_OWN_KEY:-}
+      - APP_PASSWORD=${APP_PASSWORD:-}
+      - MAX_QUESTIONS=${MAX_QUESTIONS:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       # Keeps the reranker model download between restarts.
       - model-cache:/app/.cache/huggingface
