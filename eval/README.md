@@ -109,3 +109,26 @@ set makes retrieval work for it:
   different speech than the answer, which shows how often the retriever confuses similar passages across years.
 - **Extra row: dense-weighted hybrid.** RRF with weights 0.3 (BM25) / 0.7 (Chroma), to show the effect of the
   weight knob. It was not tuned on this set; 0.3/0.7 is just a single alternative setting.
+
+## Answer quality (`answer_eval.py`)
+
+`evaluate.py` only checks whether the right chunk is retrieved. `answer_eval.py` runs the full chat
+engine and grades the answers with an LLM judge:
+
+```bash
+python eval/answer_eval.py              # needs OPENAI_API_KEY; all 176 + 22 cases
+python eval/answer_eval.py --limit 30   # quick check on 30 questions
+```
+
+| metric | meaning |
+|---|---|
+| correct | judge compares the answer with the evidence quote (correct 1, partial 0.5) |
+| faithful | share of the answer's claims supported by the passages the model was given |
+| fully faithful | share of answers with no unsupported claim |
+| cites evidence | a passage the answer cites with [n] contains the evidence |
+| context has it | the evidence was among the passages given to the model |
+| false refusal | "I don't know" although the speeches answer it |
+| correct refusal | "I don't know" on the 12 unanswerable questions in `answer_eval_extra.json` |
+
+Follow-up cases are the 10 two-turn conversations in `answer_eval_extra.json`; only the second
+question ("what about 2023?") is scored. Results go to `answer_results_<set>.md`.

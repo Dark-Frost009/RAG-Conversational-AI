@@ -71,7 +71,48 @@ speeches, 151 chunks, 176 questions) with the notebook's OpenAI embeddings:
 
 With free local MiniLM embeddings, hybrid + rerank is the best setup (recall@1 0.864, up from 0.506).
 
-Run the offline tests with `python -m pytest tests`.
+Run the offline tests (fake models, no API key) with `python -m pytest tests`.
+
+## Chat app (sources, follow-ups, your own files)
+
+```bash
+streamlit run app.py        # on Windows you can also double-click run_app.bat
+```
+
+A browser tab opens with a chat window:
+
+- **Sources with every answer.** The model sees numbered passages and cites them like `[1]`. Under each
+  answer, a "Sources" box shows which file (and PDF page) each passage came from, with cited ones ticked.
+- **Follow-up questions.** Ask "What did the president say about NATO in 2024?", then "what about 2023?".
+  Before searching, the follow-up is rewritten into a standalone question using the chat history (the app
+  shows what it searched for). If the question names a document, such as a year, the search is narrowed
+  to that document.
+- **Your own documents.** Drop PDF, `.txt` or `.md` files in the sidebar and ask about them. Untick the
+  State of the Union box to chat with only your files. Scanned PDFs (pictures of text) are not supported.
+
+The engine behind it is `rag_chat.RAGChat`, usable without the UI:
+
+```python
+from rag_chat import RAGChat, get_llm
+from rag_retrieval import RetrievalConfig, get_embeddings
+
+chat = RAGChat(get_llm(), get_embeddings("openai"), RetrievalConfig(mode="hybrid", k=4, use_reranker=True))
+chat.add_files(["data/2023_state_of_the_union.txt", "data/2024_state_of_the_union.txt", "my_report.pdf"])
+a = chat.ask("What did the president say about insulin?")
+print(a.answer)
+for s in a.cited_sources:
+    print(s.number, s.label)
+history = [{"role": "user", "content": a.question}, {"role": "assistant", "content": a.answer}]
+print(chat.ask("and in 2023?", history).answer)
+```
+
+## Answer-quality evaluation
+
+`python eval/answer_eval.py` grades the answers themselves, not only retrieval, with an LLM judge
+(`gpt-4.1-mini`): correctness against each question's evidence quote, faithfulness (is every claim in the
+answer supported by the passages the model saw), whether the citations point at the evidence, and whether
+the model says "I don't know" for questions the speeches don't answer. It also scores 10 two-turn
+conversations where the second question is a follow-up. See [`eval/README.md`](eval/README.md).
 
 ## Example
 
@@ -83,6 +124,5 @@ A: [Grounded answer generated from the retrieved context of the source document]
 ## Possible Extensions
 
 - Swap OpenAI embeddings/LLM for open-source models (Mistral, Zephyr, Llama) via HuggingFace
-- Add PDF/JSON document loaders
-- Add conversational memory for multi-turn chat
-- Evaluate answer quality end to end with RAGAS metrics
+- Save the index to disk so uploaded files survive an app restart
+- OCR for scanned PDFs
