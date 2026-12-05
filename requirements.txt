@@ -14,4 +14,4 @@ sentence-transformers
 pytest
 pypdf
 pysqlite3-binary; platform_system == "Linux" and platform_machine == "x86_64"
-streamlit
+streamlit>=1.40

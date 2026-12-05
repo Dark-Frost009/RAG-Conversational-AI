@@ -96,6 +96,20 @@ def ask(page, rec: Recorder | None, question: str, n_answers: int) -> None:
     page.wait_for_timeout(300)
 
 
+def show_last_answer(page) -> None:
+    """Scroll so the last question and answer are at the top, opened sources below."""
+    for _ in range(3):  # Streamlit may nudge the chat back to the bottom; insist a bit
+        page.evaluate("""() => {
+            const msgs = document.querySelectorAll('[data-testid="stChatMessage"]');
+            const target = msgs[Math.max(msgs.length - 2, 0)];  // the follow-up question
+            let box = target.parentElement;
+            while (box && box.scrollHeight <= box.clientHeight + 1) box = box.parentElement;
+            if (box) box.scrollTop += target.getBoundingClientRect().top
+                                      - box.getBoundingClientRect().top - 16;
+        }""")
+        page.wait_for_timeout(400)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--browser", default="msedge", help="msedge, chrome or chromium")
@@ -123,11 +137,8 @@ def main() -> None:
             rec.hold(2.0)
             ask(page, rec, QUESTIONS[1], 2)
             page.get_by_test_id("stExpander").last.locator("summary").click()
-            page.wait_for_timeout(600)
-            # Show the last answer from its top, with the opened sources below it.
-            page.get_by_test_id("stChatMessage").last.evaluate(
-                "el => el.scrollIntoView({block: 'start'})")
-            page.wait_for_timeout(500)
+            page.wait_for_timeout(800)
+            show_last_answer(page)
             rec.hold(3.5)
             rec.save(OUT / "demo.gif")
             page.screenshot(path=str(OUT / "chat.png"))
