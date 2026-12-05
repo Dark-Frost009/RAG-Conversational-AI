@@ -4,3 +4,4 @@ __pycache__/
 .ipynb_checkpoints/
 chroma_db/
 eval/results_*.json
+eval/answer_results*.json
