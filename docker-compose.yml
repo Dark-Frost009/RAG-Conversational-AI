@@ -1,3 +1,6 @@
+# Fixed project name so the model-cache volume is shared no matter which folder this runs from.
+name: rag-chat
+
 services:
   chat:
     build: .
