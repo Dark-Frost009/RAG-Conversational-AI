@@ -4,6 +4,7 @@ langchain-community
 langchain-openai
 langchain-chroma
 langchain-huggingface
+langchain-ollama
 langchain-text-splitters
 openai
 python-dotenv

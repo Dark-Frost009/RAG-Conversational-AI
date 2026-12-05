@@ -128,13 +128,46 @@ def is_dont_know(text: str) -> bool:
     return bool(_DONT_KNOW_RE.search(text)) and len(text) < 300
 
 
-def get_llm(model: str | None = None, temperature: float = 0.0) -> BaseChatModel:
-    """The notebook's OpenAI chat model (override with OPENAI_CHAT_MODEL)."""
+def llm_provider() -> str:
+    """Which chat model to use: "openai" (default) or "ollama" (free, on your computer). [LLM_PROVIDER]"""
+    return os.getenv("LLM_PROVIDER", "openai").strip().lower()
+
+
+def llm_label(provider: str | None = None) -> str:
+    """Human-readable name of the chat model, e.g. "gpt-4o-mini (OpenAI)"."""
+    provider = provider or llm_provider()
+    if provider == "ollama":
+        return f"{os.getenv('OLLAMA_MODEL', 'llama3.2')} (Ollama, free, runs on this computer)"
+    return f"{os.getenv('OPENAI_CHAT_MODEL', 'gpt-4o-mini')} (OpenAI)"
+
+
+def get_llm(model: str | None = None, temperature: float = 0.0, *,
+            provider: str | None = None, api_key: str | None = None) -> BaseChatModel:
+    """The chat model.
+
+    OpenAI (default): ``OPENAI_CHAT_MODEL``, default gpt-4o-mini. ``api_key`` overrides
+    the OPENAI_API_KEY environment variable (the web app passes each visitor's own key).
+    Ollama (``LLM_PROVIDER=ollama``): ``OLLAMA_MODEL``, default llama3.2, served by the
+    Ollama app at ``OLLAMA_BASE_URL`` (default http://localhost:11434). No key needed.
+    """
+    provider = (provider or llm_provider()).lower()
+    if provider == "ollama":
+        from langchain_ollama import ChatOllama
+
+        return ChatOllama(
+            model=model or os.getenv("OLLAMA_MODEL", "llama3.2"),
+            temperature=temperature,
+            base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
+        )
+    if provider != "openai":
+        raise ValueError(f"LLM_PROVIDER must be 'openai' or 'ollama', got {provider!r}")
     from langchain_openai import ChatOpenAI
 
+    kwargs: dict[str, Any] = {"api_key": api_key} if api_key else {}
     return ChatOpenAI(
         model=model or os.getenv("OPENAI_CHAT_MODEL", "gpt-4o-mini"),
         temperature=temperature,
+        **kwargs,
     )
 
 
@@ -302,8 +335,8 @@ class RAGChat:
         rewritten = _content(reply).strip().strip('"').strip()
         return rewritten or question
 
-    def ask(self, question: str, history: list[dict] | None = None) -> ChatAnswer:
-        """Answer ``question`` given earlier turns ``[{"role", "content"}, ...]``."""
+    def _prepare(self, question: str, history: list[dict] | None):
+        """Rewrite, retrieve and build the answer prompt (shared by ask and ask_stream)."""
         standalone = self.condense_question(question, history)
         docs = self.retrieve(standalone)
         sources = [
@@ -311,14 +344,67 @@ class RAGChat:
                    chunk_id=d.metadata.get(CHUNK_ID), page=d.metadata.get("page"))
             for i, d in enumerate(docs, start=1)
         ]
-        if not sources:
-            return ChatAnswer(DONT_KNOW, question, standalone)
         context = "\n\n".join(f"[{s.number}] (from {s.label})\n{s.text}" for s in sources)
         messages = [
             SystemMessage(content=ANSWER_PROMPT.format(dont_know=DONT_KNOW, context=context)),
             *self._history_messages(history),
             HumanMessage(content=standalone),
         ]
+        return standalone, sources, messages
+
+    def ask(self, question: str, history: list[dict] | None = None) -> ChatAnswer:
+        """Answer ``question`` given earlier turns ``[{"role", "content"}, ...]``."""
+        standalone, sources, messages = self._prepare(question, history)
+        if not sources:
+            return ChatAnswer(DONT_KNOW, question, standalone)
         answer = _content(self.llm.invoke(messages)).strip()
         return ChatAnswer(answer, question, standalone, sources,
                           parse_citations(answer, len(sources)))
+
+    def ask_stream(self, question: str, history: list[dict] | None = None) -> "StreamingAnswer":
+        """Like ``ask``, but the answer arrives piece by piece.
+
+        Iterate over the result to get text chunks as the model writes them; once the
+        loop ends, ``result`` holds the finished ``ChatAnswer`` with its citations::
+
+            stream = chat.ask_stream("Who joined NATO?")
+            for piece in stream:
+                print(piece, end="", flush=True)
+            print(stream.result.cited)
+
+        The search (and follow-up rewriting) happens up front, so ``stream.sources``
+        and ``stream.standalone_question`` are ready before the first chunk.
+        """
+        standalone, sources, messages = self._prepare(question, history)
+        return StreamingAnswer(self.llm, messages, question, standalone, sources)
+
+
+class StreamingAnswer:
+    """Iterable of answer text chunks; ``result`` is the ChatAnswer once it has finished."""
+
+    def __init__(self, llm: BaseChatModel, messages: list, question: str,
+                 standalone_question: str, sources: list[Source]) -> None:
+        self._llm = llm
+        self._messages = messages
+        self.question = question
+        self.standalone_question = standalone_question
+        self.sources = sources
+        self.result: ChatAnswer | None = None
+
+    def __iter__(self):
+        if not self.sources:
+            self.result = ChatAnswer(DONT_KNOW, self.question, self.standalone_question)
+            yield DONT_KNOW
+            return
+        parts: list[str] = []
+        for chunk in self._llm.stream(self._messages):
+            text = _content(chunk)
+            if isinstance(text, list):  # some providers send content blocks
+                text = "".join(b.get("text", "") if isinstance(b, dict) else str(b)
+                               for b in text)
+            if text:
+                parts.append(text)
+                yield text
+        answer = "".join(parts).strip()
+        self.result = ChatAnswer(answer, self.question, self.standalone_question,
+                                 self.sources, parse_citations(answer, len(self.sources)))

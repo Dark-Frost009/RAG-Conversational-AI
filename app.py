@@ -2,6 +2,12 @@
 
 Run from the repo folder:   streamlit run app.py
 (on Windows you can also double-click run_app.bat)
+
+Settings (environment variables or a .env file, see env.example):
+  LLM_PROVIDER=ollama   use a free local model through Ollama instead of OpenAI
+  REQUIRE_OWN_KEY=1     visitors must paste their own OpenAI key (for a public link)
+  APP_PASSWORD=...      ...or type this password to use the server's key instead
+  MAX_QUESTIONS=20      questions per browser tab on the server's key (0 = no limit)
 """
 
 from __future__ import annotations
@@ -12,7 +18,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from rag_chat import SUPPORTED_EXTENSIONS, RAGChat, get_llm
+from rag_chat import SUPPORTED_EXTENSIONS, RAGChat, get_llm, llm_label, llm_provider
 from rag_retrieval import RetrievalConfig, get_embeddings
 
 ROOT = Path(__file__).resolve().parent
@@ -28,19 +34,52 @@ except ImportError:
 st.set_page_config(page_title="Ask your documents", page_icon="💬", layout="wide")
 
 
+def _env_on(name: str) -> bool:
+    return os.getenv(name, "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+ss = st.session_state
+PROVIDER = llm_provider()
+SERVER_KEY = os.getenv("OPENAI_API_KEY", "").strip()
+REQUIRE_OWN_KEY = _env_on("REQUIRE_OWN_KEY")
+APP_PASSWORD = os.getenv("APP_PASSWORD", "")
+MAX_QUESTIONS = int(os.getenv("MAX_QUESTIONS", "20" if APP_PASSWORD else "0") or 0)
+
+
 # --------------------------------------------------------------------------- #
 # API key
+#
+# Each browser tab keeps its own key in session_state. Nothing is written to
+# os.environ, so on a public server one visitor's key is never used for another.
 # --------------------------------------------------------------------------- #
-if not os.getenv("OPENAI_API_KEY"):
-    st.title("💬 Ask your documents")
-    st.warning("I need an OpenAI API key to answer questions.")
-    key = st.text_input("Paste your OpenAI API key (it starts with sk-)", type="password")
-    st.caption("It is only kept while this page is open. To skip this step next time, "
-               "put it in a file called .env (see env.example).")
-    if key:
-        os.environ["OPENAI_API_KEY"] = key.strip()
-        st.rerun()
-    st.stop()
+if PROVIDER == "ollama":
+    ss.setdefault("api_key", "")
+    ss.setdefault("on_server_key", False)
+elif "api_key" not in ss:
+    if SERVER_KEY and not REQUIRE_OWN_KEY:
+        ss.api_key, ss.on_server_key = SERVER_KEY, False  # your own computer: just use it
+    else:
+        st.title("💬 Ask your documents")
+        st.write("This app answers questions about the US State of the Union speeches "
+                 "(2022 to 2024) and any files you add, with sources for every answer.")
+        st.info("To use it, paste your own OpenAI API key. You can make one at "
+                "https://platform.openai.com/api-keys")
+        key = st.text_input("Your OpenAI API key (it starts with sk-)", type="password")
+        st.caption("Your key stays in this browser tab only. It is not saved anywhere and "
+                   "nobody else can use it.")
+        password = ""
+        if APP_PASSWORD and SERVER_KEY:
+            password = st.text_input("...or type the demo password if you were given one",
+                                     type="password")
+        if key.strip():
+            ss.api_key, ss.on_server_key = key.strip(), False
+            st.rerun()
+        if password:
+            if password == APP_PASSWORD:
+                ss.api_key, ss.on_server_key = SERVER_KEY, True
+                st.rerun()
+            st.error("That password is not right.")
+        st.stop()
 
 
 # --------------------------------------------------------------------------- #
@@ -48,12 +87,17 @@ if not os.getenv("OPENAI_API_KEY"):
 # --------------------------------------------------------------------------- #
 def new_engine(use_reranker: bool) -> RAGChat:
     config = RetrievalConfig(mode="hybrid", k=4, use_reranker=use_reranker)
-    return RAGChat(get_llm(), get_embeddings("openai"), config)
+    if PROVIDER == "ollama":  # fully local and free: no OpenAI calls at all
+        embeddings = get_embeddings(os.getenv("EMBEDDINGS_PROVIDER", "huggingface"))
+    else:
+        embeddings = get_embeddings(os.getenv("EMBEDDINGS_PROVIDER", "openai"),
+                                    api_key=ss.api_key)
+    return RAGChat(get_llm(api_key=ss.api_key or None), embeddings, config)
 
 
-ss = st.session_state
 ss.setdefault("messages", [])  # {"role", "content", "sources", "searched"}
 ss.setdefault("uploaded", set())  # (name, size) already indexed
+ss.setdefault("asked", 0)  # questions asked in this tab (for MAX_QUESTIONS)
 
 with st.sidebar:
     st.header("📚 Documents")
@@ -107,6 +151,10 @@ with st.sidebar:
     else:
         st.info("No documents yet. Tick the box above or add a file.")
 
+    st.caption(f"🤖 Model: {llm_label()}")
+    if MAX_QUESTIONS and ss.on_server_key:
+        st.caption(f"Demo questions left in this session: {max(MAX_QUESTIONS - ss.asked, 0)}")
+
     if st.button("🧹 Start a new conversation"):
         ss.messages = []
         st.rerun()
@@ -134,31 +182,48 @@ def show_sources(msg: dict) -> None:
             st.text(s["text"][:1200])
 
 
+def explain_error(e: Exception) -> str:
+    if PROVIDER == "ollama":
+        return (f"Something went wrong talking to Ollama: {e}\n\nIs the Ollama app running, "
+                f"and did you download the model? In a terminal: ollama pull "
+                f"{os.getenv('OLLAMA_MODEL', 'llama3.2')}")
+    return f"Something went wrong talking to OpenAI: {e}"
+
+
 for msg in ss.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
         if msg["role"] == "assistant":
             show_sources(msg)
 
-question = st.chat_input("Ask a question about your documents")
-if question:
+limit_reached = bool(MAX_QUESTIONS and ss.on_server_key and ss.asked >= MAX_QUESTIONS)
+if limit_reached:
+    st.warning("You have used all the demo questions for this session. Thanks for trying it! "
+               "To keep going, reload the page and paste your own OpenAI key.")
+question = st.chat_input("Ask a question about your documents", disabled=limit_reached)
+if question and not limit_reached:
     history = [{"role": m["role"], "content": m["content"]} for m in ss.messages]
     ss.messages.append({"role": "user", "content": question})
+    ss.asked += 1
     with st.chat_message("user"):
         st.markdown(question)
     with st.chat_message("assistant"):
-        with st.spinner("Thinking..."):
-            try:
-                a = engine.ask(question, history)
-            except Exception as e:  # show API problems (bad key, no credit) in plain words
-                st.error(f"Something went wrong talking to OpenAI: {e}")
-                st.stop()
+        try:
+            with st.spinner("Searching your documents..."):
+                stream = engine.ask_stream(question, history)
+            st.write_stream(piece for piece in stream)  # words appear as the model writes
+        except Exception as e:  # show API problems (bad key, no credit) in plain words
+            ss.messages.pop()
+            st.error(explain_error(e))
+            st.stop()
+        a = stream.result
         msg = {
             "role": "assistant", "content": a.answer, "asked": question,
             "searched": a.standalone_question,
             "sources": [{"number": s.number, "label": s.label, "text": s.text,
                          "cited": s.number in a.cited} for s in a.sources],
         }
-        st.markdown(a.answer)
         show_sources(msg)
     ss.messages.append(msg)
+    if MAX_QUESTIONS and ss.on_server_key and ss.asked >= MAX_QUESTIONS:
+        st.rerun()  # show the "no questions left" note right away

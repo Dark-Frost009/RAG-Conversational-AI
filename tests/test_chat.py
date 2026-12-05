@@ -99,3 +99,42 @@ def test_empty_collection_says_dont_know():
     chat, llm = make_chat([], files=[])
     assert chat.ask("anything?").dont_know
     assert llm.calls == []
+
+
+def test_streamed_answer_matches_ask():
+    chat, llm = make_chat(["Sweden officially joined NATO [1]."])
+    stream = chat.ask_stream("Which country officially joined NATO?")
+    assert len(stream.sources) == 3  # search is done before the first word arrives
+    assert stream.result is None
+    pieces = list(stream)
+    assert len(pieces) > 1  # it really arrives in pieces
+    assert "".join(pieces) == "Sweden officially joined NATO [1]."
+    assert stream.result.answer == "Sweden officially joined NATO [1]."
+    assert stream.result.cited == [1]
+
+
+def test_streamed_answer_with_no_documents():
+    chat, llm = make_chat([], files=[])
+    stream = chat.ask_stream("anything?")
+    assert "".join(stream) == stream.result.answer
+    assert stream.result.dont_know
+
+
+def test_llm_provider_switch(monkeypatch):
+    from rag_chat import get_llm, llm_label
+
+    monkeypatch.setenv("LLM_PROVIDER", "ollama")
+    monkeypatch.setenv("OLLAMA_MODEL", "qwen2.5:3b")
+    llm = get_llm()
+    assert type(llm).__name__ == "ChatOllama" and llm.model == "qwen2.5:3b"
+    assert "Ollama" in llm_label()
+
+    monkeypatch.setenv("LLM_PROVIDER", "openai")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    llm = get_llm(api_key="sk-visitor")
+    assert type(llm).__name__ == "ChatOpenAI"
+    assert llm.openai_api_key.get_secret_value() == "sk-visitor"
+
+    monkeypatch.setenv("LLM_PROVIDER", "nope")
+    with pytest.raises(ValueError):
+        get_llm()
