@@ -58,14 +58,18 @@ Run the notebook `RAG_Application.ipynb` end to end in Jupyter or Colab. The sou
 
 ## Retrieval evaluation
 
-`python eval/evaluate.py` measures recall@k and MRR on a hand-labeled set of 60 questions about the source
-document (see [`eval/README.md`](eval/README.md) for how it was built). With local MiniLM embeddings:
+`python eval/evaluate.py` measures recall@k and MRR on hand-labeled questions (see
+[`eval/README.md`](eval/README.md) for how they were built). On the harder set (2022 to 2024 State of the Union
+speeches, 151 chunks, 176 questions) with the notebook's OpenAI embeddings:
 
 | system | recall@1 | recall@3 | MRR@10 |
 |---|---|---|---|
-| Chroma only (baseline) | 0.700 | 0.950 | 0.827 |
-| Hybrid BM25 + Chroma (RRF) | 0.783 | 0.933 | 0.858 |
-| Hybrid + cross-encoder rerank | **0.867** | **0.983** | **0.929** |
+| Chroma only (baseline) | 0.693 | 0.869 | 0.792 |
+| Hybrid BM25 + Chroma (RRF) | 0.801 | 0.892 | 0.859 |
+| Chroma + cross-encoder rerank | **0.881** | **0.977** | **0.929** |
+| Hybrid + cross-encoder rerank | 0.875 | **0.977** | 0.925 |
+
+With free local MiniLM embeddings, hybrid + rerank is the best setup (recall@1 0.864, up from 0.506).
 
 Run the offline tests with `python -m pytest tests`.
 
