@@ -121,13 +121,13 @@ def test_no_server_key_means_visitors_bring_their_own(monkeypatch):
     assert not at.chat_input and len(at.text_input) == 1
 
 
-def _compare_app(monkeypatch, ollama, llm_provider=None, **env):
+def _compare_app(monkeypatch, ollama, llm_provider=None, turn_on=True, **env):
     """App with fake models; ``ollama`` is what ollama_models() returns (None = not running)."""
     import rag_chat
     import rag_retrieval
 
     for name in ("REQUIRE_OWN_KEY", "APP_PASSWORD", "MAX_QUESTIONS", "LLM_PROVIDER",
-                 "OLLAMA_MODEL"):
+                 "OLLAMA_MODEL", "COMPARE_MODELS", "OPENAI_CHAT_MODEL"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("OPENAI_API_KEY", "sk-owner")
     if llm_provider:
@@ -136,9 +136,11 @@ def _compare_app(monkeypatch, ollama, llm_provider=None, **env):
         monkeypatch.setenv(name, value)
     made = []
 
-    def fake_llm(model=None, *a, provider=None, **k):
-        made.append((provider, model))
-        name = "local" if (provider or llm_provider) == "ollama" else "openai"
+    def fake_llm(model=None, *a, provider=None, api_key=None, **k):
+        made.append((provider, model, api_key))
+        name = model or ("local" if (provider or llm_provider) == "ollama" else "main")
+        if name == "broken":
+            raise ValueError("Error code: 404 - The model `broken` does not exist")
         return FakeListChatModel(responses=[f"{name} answer [1].", f"{name} again [2]."])
 
     monkeypatch.setattr(rag_chat, "get_llm", fake_llm)
@@ -147,46 +149,82 @@ def _compare_app(monkeypatch, ollama, llm_provider=None, **env):
                         lambda *a, **k: DeterministicFakeEmbedding(size=64))
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=60)
     at.run()
-    at.sidebar.toggle[0].set_value(True).run()
+    if turn_on:
+        at.sidebar.toggle[0].set_value(True).run()
     assert not at.exception
     return at, made
 
 
-def test_compare_shows_both_answers_side_by_side(monkeypatch):
-    at, made = _compare_app(monkeypatch, ollama=["qwen3:4b-instruct"])
+def test_compare_on_the_website_offers_openai_models(monkeypatch):
+    # Website: visitor brings their own key, no Ollama there.
+    at, made = _compare_app(monkeypatch, ollama=None, turn_on=False, REQUIRE_OWN_KEY="1")
+    at.text_input[0].input("sk-visitor").run()
+    at.sidebar.toggle[0].set_value(True).run()
+    assert not at.exception
+    left, right = at.sidebar.selectbox
+    assert left.options == ["gpt-4o-mini (OpenAI)", "gpt-6-luna (OpenAI)",
+                            "gpt-6.2-sol (OpenAI)"]  # no local AI offered
+    assert (left.value, right.value) == ("gpt-4o-mini (OpenAI)", "gpt-6-luna (OpenAI)")
     at.chat_input[0].set_value("Which country joined NATO?").run()
     assert not at.exception
     reply = at.chat_message[1]
     texts = [m.value for m in reply.markdown]
-    assert "openai answer [1]." in texts and "local answer [1]." in texts
-    assert ("ollama", "qwen3:4b-instruct") in made  # first downloaded model is picked
+    assert "gpt-4o-mini answer [1]." in texts and "gpt-6-luna answer [1]." in texts
+    assert ("openai", "gpt-6-luna", "sk-visitor") in made  # the visitor's own key
     assert len(reply.expander) == 1  # one shared list of sources (searched once)
     assert reply.caption[0].value.startswith("Sources used: [1]")
-    # Follow-ups use the main (OpenAI) answer as the conversation so far.
-    assert at.session_state.messages[1]["content"] == "openai answer [1]."
+    assert at.session_state.messages[1]["content"] == "gpt-4o-mini answer [1]."
 
 
-def test_compare_without_ollama_shows_a_friendly_note(monkeypatch):
-    at, _ = _compare_app(monkeypatch, ollama=None)  # e.g. on Streamlit Cloud
+def test_compare_on_your_pc_offers_the_local_ai_too(monkeypatch):
+    at, made = _compare_app(monkeypatch, ollama=["qwen3:4b-instruct"])
+    left, right = at.sidebar.selectbox
+    assert "qwen3:4b-instruct (free, on this computer)" in left.options
+    assert right.value == "qwen3:4b-instruct (free, on this computer)"  # the interesting pair
     at.chat_input[0].set_value("Which country joined NATO?").run()
-    assert not at.exception and not at.error
-    reply = at.chat_message[1]
-    assert "openai answer [1]." in [m.value for m in reply.markdown]
-    assert "only works on your own computer" in reply.info[0].value
-    at.chat_input[0].set_value("And Finland?").run()  # history still renders fine
+    texts = [m.value for m in at.chat_message[1].markdown]
+    assert "gpt-4o-mini answer [1]." in texts and "qwen3:4b-instruct answer [1]." in texts
+    # Pick two OpenAI models instead.
+    at.sidebar.selectbox[1].set_value("gpt-6.2-sol (OpenAI)").run()
+    at.chat_input[0].set_value("And Finland?").run()
     assert not at.exception
+    assert "gpt-6.2-sol answer [1]." in [m.value for m in at.chat_message[3].markdown]
 
 
-def test_compare_missing_ollama_model_says_how_to_get_it(monkeypatch):
-    at, _ = _compare_app(monkeypatch, ollama=["qwen3:4b"], OLLAMA_MODEL="llama3.2")
-    at.chat_input[0].set_value("Which country joined NATO?").run()
-    assert "ollama pull llama3.2" in at.chat_message[1].info[0].value
+def test_no_switch_when_there_is_nothing_to_compare(monkeypatch):
+    # Free app, no OpenAI key, one local model: only one AI, so no compare switch.
+    at, _ = _compare_app(monkeypatch, ollama=["qwen3:4b"], llm_provider="ollama",
+                         turn_on=False, OPENAI_API_KEY="")
+    assert not at.exception
+    assert not at.sidebar.toggle
 
 
-def test_compare_from_the_free_app_uses_openai_as_the_other_side(monkeypatch):
+def test_compare_from_the_free_app_can_use_openai(monkeypatch):
     at, made = _compare_app(monkeypatch, ollama=["qwen3:4b"], llm_provider="ollama")
+    left, right = at.sidebar.selectbox
+    assert left.value == "qwen3:4b (free, on this computer)"
+    assert right.value == "gpt-4o-mini (OpenAI)"
     at.chat_input[0].set_value("Which country joined NATO?").run()
     assert not at.exception
     texts = [m.value for m in at.chat_message[1].markdown]
-    assert "local answer [1]." in texts and "openai answer [1]." in texts
-    assert ("openai", None) in made
+    assert "qwen3:4b answer [1]." in texts and "gpt-4o-mini answer [1]." in texts
+    assert ("openai", "gpt-4o-mini", "sk-owner") in made
+
+
+def test_compare_model_that_fails_shows_a_note_not_a_crash(monkeypatch):
+    at, _ = _compare_app(monkeypatch, ollama=None, COMPARE_MODELS="gpt-4o-mini,broken")
+    at.sidebar.selectbox[1].set_value("broken (OpenAI)").run()
+    at.chat_input[0].set_value("Which country joined NATO?").run()
+    assert not at.exception and not at.error
+    reply = at.chat_message[1]
+    assert "gpt-4o-mini answer [1]." in [m.value for m in reply.markdown]
+    assert "isn't available for your key" in reply.warning[0].value
+
+
+def test_same_ai_twice_is_not_a_comparison(monkeypatch):
+    at, _ = _compare_app(monkeypatch, ollama=None)
+    at.sidebar.selectbox[1].set_value("gpt-4o-mini (OpenAI)").run()
+    assert "two different AIs" in at.sidebar.caption[-1].value
+    at.chat_input[0].set_value("Which country joined NATO?").run()
+    assert not at.exception
+    assert "compare" not in at.session_state.messages[1]
