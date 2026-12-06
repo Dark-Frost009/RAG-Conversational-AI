@@ -199,17 +199,23 @@ Ollama's `nomic-embed-text`). Pick another model with `OLLAMA_MODEL`, for exampl
 models are faster to download but follow the "cite your sources" instructions less reliably than
 `gpt-4o-mini`. In Docker, set `LLM_PROVIDER=ollama` and the container talks to Ollama on your computer.
 
-### Compare OpenAI and the free local AI side by side
+### Compare two AIs side by side
 
-Not sure which AI to use? Turn on **⚖️ Compare** in the sidebar. Every question is then answered by both
-OpenAI and the local Ollama model, next to each other, from the same search results (the documents are
-searched only once). Under each answer you see which sources it used and how long it took. Follow-up
-questions continue from the main model's answers.
+Not sure which AI to use? Turn on **⚖️ Compare two AIs side by side** in the sidebar and pick a
+**Left answer** and a **Right answer**. Every question is then answered by both, next to each other, from
+the same search results (the documents are searched only once). Under each answer you see which sources
+it used and how long it took. Follow-up questions continue from the left answer.
 
-It works from either app: in `run_app.bat` the second answer comes from Ollama (keep the Ollama app open;
-if `OLLAMA_MODEL` is not set it uses `llama3.2` or else the first model you have downloaded), and in
-`run_app_free.bat` the second answer comes from OpenAI (needs `OPENAI_API_KEY` on your computer). On the
-online version there is no Ollama, so the app just shows a short note instead of the second answer.
+What you can pick depends on where the app runs:
+
+- **On the website** (visitors use their own OpenAI key): OpenAI models, for example the cheap
+  `gpt-4o-mini` against the newer `gpt-6-luna` or `gpt-6.2-sol`. Change the list with
+  `COMPARE_MODELS=gpt-4o-mini,gpt-6-luna,gpt-6.2-sol`.
+- **On your own computer**: the same OpenAI models, plus every model you have in the Ollama app
+  (keep Ollama open; the app checks once when the page opens).
+
+If only one AI is available (for example the free app with no OpenAI key set), the switch is hidden.
+Each answer is a separate AI call, so on OpenAI a compared question costs about twice as much.
 
 ## Put it online for free
 

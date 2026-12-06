@@ -117,29 +117,55 @@ def new_engine(use_reranker: bool) -> RAGChat:
     return RAGChat(get_llm(api_key=ss.api_key or None), embeddings, config)
 
 
-# Compare mode: the "other" AI, answering from the same search results.
-OTHER = "ollama" if PROVIDER == "openai" else "openai"
-OTHER_NAME = "Free local AI (Ollama)" if OTHER == "ollama" else "OpenAI"
+# --------------------------------------------------------------------------- #
+# Compare mode: two AIs answer side by side, from the same search results.
+# --------------------------------------------------------------------------- #
+# OpenAI models offered for comparing (needs an OpenAI key). The first is the
+# cheap model the app uses by default, the others are newer ones.
+COMPARE_MODELS = [m.strip() for m in os.getenv(
+    "COMPARE_MODELS", "gpt-4o-mini,gpt-6-luna,gpt-6.2-sol").split(",") if m.strip()]
 
 
-def other_llm():
-    """(model, label) for the second AI in compare mode, or (None, a friendly note)."""
-    if OTHER == "ollama":
-        installed = ollama_models()
-        if installed is None:
-            return None, ("The free local AI isn't available here. It only works on your own "
-                          "computer with the Ollama app open (double-click run_app_free.bat "
-                          "once to set it up).")
-        model = pick_ollama_model(installed)
-        if model is None:
-            name = os.getenv("OLLAMA_MODEL", "llama3.2")
-            return None, (f"Ollama is running, but the {name} model isn't downloaded yet. "
-                          f"In a terminal, type: ollama pull {name}")
-        return get_llm(model, provider="ollama"), f"{model} (free, on this computer)"
-    if not SERVER_KEY or REQUIRE_OWN_KEY or APP_PASSWORD:
-        return None, ("To compare with OpenAI, set your OpenAI key (OPENAI_API_KEY) on this "
-                      "computer and start the app again.")
-    return get_llm(provider="openai", api_key=SERVER_KEY), llm_label("openai")
+def compare_openai_key() -> str:
+    """The OpenAI key compare mode may use in this tab ("" = none)."""
+    if PROVIDER == "openai":
+        return ss.api_key  # the visitor's own key (or the server's, on your own computer)
+    if SERVER_KEY and not REQUIRE_OWN_KEY and not APP_PASSWORD:
+        return SERVER_KEY  # free app on your own computer, with your key set
+    return ""
+
+
+def ai_label(provider: str, model: str) -> str:
+    return f"{model} (free, on this computer)" if provider == "ollama" else f"{model} (OpenAI)"
+
+
+def compare_choices() -> dict[str, tuple[str, str]]:
+    """Every AI this tab can compare: {label: (provider, model)}, the app's own model first.
+
+    OpenAI models need a key. Local models are offered only when the Ollama app is
+    running (checked once per tab), so on a website without Ollama they never show up.
+    """
+    if "ollama_installed" not in ss:
+        ss.ollama_installed = ollama_models(timeout=1.0) or []
+    openai = [("openai", m) for m in COMPARE_MODELS] if compare_openai_key() else []
+    local = [("ollama", m) for m in ss.ollama_installed]
+    if PROVIDER == "ollama":
+        main = ("ollama", pick_ollama_model(ss.ollama_installed)
+                or os.getenv("OLLAMA_MODEL", "llama3.2"))
+        rest = local + openai
+    else:
+        main = ("openai", os.getenv("OPENAI_CHAT_MODEL", "gpt-4o-mini"))
+        rest = openai + local
+    choices = {ai_label(*main): main}
+    for option in rest:
+        choices.setdefault(ai_label(*option), option)
+    return choices
+
+
+def build_llm(provider: str, model: str):
+    if provider == "ollama":
+        return get_llm(model, provider="ollama")
+    return get_llm(model, provider="openai", api_key=compare_openai_key())
 
 
 ss.setdefault("messages", [])  # {"role", "content", "sources", "searched"}
@@ -199,12 +225,23 @@ with st.sidebar:
         st.info("No documents yet. Tick the box above or add a file.")
 
     st.caption(f"🤖 Model: {llm_label()}")
-    compare = st.toggle(
-        f"⚖️ Compare with {'the free local AI' if OTHER == 'ollama' else 'OpenAI'}",
-        value=False,
-        help="Answers every question with both AIs side by side, from the same sources, so "
-             "you can see which one you like better. The free local AI only works on your "
-             "own computer with the Ollama app open.")
+    choices = compare_choices()
+    compare = False
+    if len(choices) >= 2:  # nothing to compare? then no switch at all
+        compare = st.toggle(
+            "⚖️ Compare two AIs side by side", value=False,
+            help="Every question is answered by two AIs next to each other, from the same "
+                 "sources, so you can see which one you like better. Each answer is a "
+                 "separate AI call (on OpenAI that costs a little for each).")
+    if compare:
+        labels = list(choices)
+        main_provider = choices[labels[0]][0]
+        right = next((i for i, l in enumerate(labels) if choices[l][0] != main_provider), 1)
+        left_ai = st.selectbox("Left answer", labels, index=0)
+        right_ai = st.selectbox("Right answer", labels, index=right)
+        if left_ai == right_ai:
+            st.caption("Pick two different AIs to compare them.")
+            compare = False
     if MAX_QUESTIONS and ss.on_server_key:
         st.caption(f"Demo questions left in this session: {max(MAX_QUESTIONS - ss.asked, 0)}")
 
@@ -236,6 +273,11 @@ def show_sources(msg: dict) -> None:
 
 
 def explain_error(e: Exception, provider: str = PROVIDER) -> str:
+    text = str(e).lower()
+    if provider == "openai" and "model" in text and any(
+            w in text for w in ("404", "not found", "does not exist")):
+        return (f"OpenAI says this model isn't available for your key: {e}\n\n"
+                f"Pick another model in the sidebar.")
     if provider == "ollama":
         return (f"Something went wrong talking to Ollama: {e}\n\nIs the Ollama app running, "
                 f"and did you download the model? In a terminal: ollama pull "
@@ -276,35 +318,32 @@ question = st.chat_input("Ask a question about your documents", disabled=limit_r
 if question and not limit_reached:
     history = [{"role": m["role"], "content": m["content"]} for m in ss.messages]
     ss.messages.append({"role": "user", "content": question})
-    ss.asked += 1
+    ss.asked += 2 if compare else 1  # compare makes two AI calls
     with st.chat_message("user"):
         st.markdown(question)
     with st.chat_message("assistant"):
         try:
             with st.spinner("Searching your documents..."):
                 found = engine.search(question, history)  # searched once, shared by both AIs
-            sides = [(None, llm_label())]
             if compare:
-                with st.spinner("Checking the other AI..."):
-                    sides.append(other_llm())
-            cols = st.columns(len(sides)) if compare else [st.container()]
+                sides = [(choices[label], label, choices[label][0])
+                         for label in (left_ai, right_ai)]
+                cols = st.columns(2)
+            else:
+                sides, cols = [(None, llm_label(), PROVIDER)], [st.container()]
             results = []
-            for i, (col, (llm, label)) in enumerate(zip(cols, sides)):
+            for col, (ai, label, provider) in zip(cols, sides):  # ai: (provider, model)
                 with col:
                     if compare:
-                        st.markdown(f"**{label if i == 0 or llm else OTHER_NAME}**")
-                    if i and llm is None:  # other AI not available: say why, don't crash
-                        st.info(label)
-                        results.append({"label": OTHER_NAME, "note": label})
-                        continue
+                        st.markdown(f"**{label}**")
                     started = time.perf_counter()
                     try:
-                        stream = engine.stream_answer(found, llm)
+                        stream = engine.stream_answer(found, build_llm(*ai) if ai else None)
                         st.write_stream(piece for piece in stream)  # words appear as written
                     except Exception as e:
-                        if i == 0:
+                        if not compare:
                             raise
-                        note = explain_error(e, OTHER)
+                        note = explain_error(e, provider)  # one side failed: say why there
                         st.warning(note)
                         results.append({"label": label, "note": note})
                         continue
@@ -314,13 +353,16 @@ if question and not limit_reached:
                     if compare:
                         st.caption(cites_caption(side))
                     results.append(side)
+            answered = [side for side in results if "content" in side]
+            if not answered:
+                raise RuntimeError(results[0]["note"])
         except Exception as e:  # show API problems (bad key, no credit) in plain words
             ss.messages.pop()
-            st.error(explain_error(e))
+            st.error(str(e) if compare else explain_error(e))
             st.stop()
         cited = {n for side in results for n in side.get("cited", [])}
         msg = {
-            "role": "assistant", "content": results[0]["content"], "asked": question,
+            "role": "assistant", "content": answered[0]["content"], "asked": question,
             "searched": found.standalone_question,
             "sources": [{"number": s.number, "label": s.label, "text": s.text,
                          "cited": s.number in cited} for s in found.sources],
