@@ -138,3 +138,25 @@ def test_llm_provider_switch(monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "nope")
     with pytest.raises(ValueError):
         get_llm()
+
+
+def test_pick_ollama_model(monkeypatch):
+    from rag_chat import pick_ollama_model
+
+    monkeypatch.delenv("OLLAMA_MODEL", raising=False)
+    assert pick_ollama_model(["llama3.2:latest", "qwen3:4b"]) == "llama3.2"
+    assert pick_ollama_model(["qwen3:4b"]) == "qwen3:4b"  # not set: use what you have
+    assert pick_ollama_model([]) is None
+    monkeypatch.setenv("OLLAMA_MODEL", "mistral")
+    assert pick_ollama_model(["qwen3:4b"]) is None  # asked for one you don't have
+
+
+def test_search_once_answer_with_two_models():
+    chat, main = make_chat(["main [1]."])
+    other = FakeListChatModel(responses=["other [2]."])
+    found = chat.search("Which country joined NATO?")
+    a = chat.stream_answer(found)
+    b = chat.stream_answer(found, other)
+    assert "".join(a) == "main [1]." and "".join(b) == "other [2]."
+    assert a.result.sources is b.result.sources  # same passages for both
+    assert (a.result.cited, b.result.cited) == ([1], [2])

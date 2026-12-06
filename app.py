@@ -18,6 +18,7 @@ import os
 import sqlite3
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import streamlit as st
@@ -31,7 +32,15 @@ if sqlite3.sqlite_version_info < (3, 35, 0):
     except ImportError:
         pass
 
-from rag_chat import SUPPORTED_EXTENSIONS, RAGChat, get_llm, llm_label, llm_provider
+from rag_chat import (
+    SUPPORTED_EXTENSIONS,
+    RAGChat,
+    get_llm,
+    llm_label,
+    llm_provider,
+    ollama_models,
+    pick_ollama_model,
+)
 from rag_retrieval import RetrievalConfig, get_embeddings
 
 ROOT = Path(__file__).resolve().parent
@@ -108,6 +117,31 @@ def new_engine(use_reranker: bool) -> RAGChat:
     return RAGChat(get_llm(api_key=ss.api_key or None), embeddings, config)
 
 
+# Compare mode: the "other" AI, answering from the same search results.
+OTHER = "ollama" if PROVIDER == "openai" else "openai"
+OTHER_NAME = "Free local AI (Ollama)" if OTHER == "ollama" else "OpenAI"
+
+
+def other_llm():
+    """(model, label) for the second AI in compare mode, or (None, a friendly note)."""
+    if OTHER == "ollama":
+        installed = ollama_models()
+        if installed is None:
+            return None, ("The free local AI isn't available here. It only works on your own "
+                          "computer with the Ollama app open (double-click run_app_free.bat "
+                          "once to set it up).")
+        model = pick_ollama_model(installed)
+        if model is None:
+            name = os.getenv("OLLAMA_MODEL", "llama3.2")
+            return None, (f"Ollama is running, but the {name} model isn't downloaded yet. "
+                          f"In a terminal, type: ollama pull {name}")
+        return get_llm(model, provider="ollama"), f"{model} (free, on this computer)"
+    if not SERVER_KEY or REQUIRE_OWN_KEY or APP_PASSWORD:
+        return None, ("To compare with OpenAI, set your OpenAI key (OPENAI_API_KEY) on this "
+                      "computer and start the app again.")
+    return get_llm(provider="openai", api_key=SERVER_KEY), llm_label("openai")
+
+
 ss.setdefault("messages", [])  # {"role", "content", "sources", "searched"}
 ss.setdefault("uploaded", set())  # (name, size) already indexed
 ss.setdefault("asked", 0)  # questions asked in this tab (for MAX_QUESTIONS)
@@ -165,6 +199,12 @@ with st.sidebar:
         st.info("No documents yet. Tick the box above or add a file.")
 
     st.caption(f"🤖 Model: {llm_label()}")
+    compare = st.toggle(
+        f"⚖️ Compare with {'the free local AI' if OTHER == 'ollama' else 'OpenAI'}",
+        value=False,
+        help="Answers every question with both AIs side by side, from the same sources, so "
+             "you can see which one you like better. The free local AI only works on your "
+             "own computer with the Ollama app open.")
     if MAX_QUESTIONS and ss.on_server_key:
         st.caption(f"Demo questions left in this session: {max(MAX_QUESTIONS - ss.asked, 0)}")
 
@@ -195,17 +235,36 @@ def show_sources(msg: dict) -> None:
             st.text(s["text"][:1200])
 
 
-def explain_error(e: Exception) -> str:
-    if PROVIDER == "ollama":
+def explain_error(e: Exception, provider: str = PROVIDER) -> str:
+    if provider == "ollama":
         return (f"Something went wrong talking to Ollama: {e}\n\nIs the Ollama app running, "
                 f"and did you download the model? In a terminal: ollama pull "
                 f"{os.getenv('OLLAMA_MODEL', 'llama3.2')}")
     return f"Something went wrong talking to OpenAI: {e}"
 
 
+def cites_caption(side: dict) -> str:
+    cited = ", ".join(f"[{n}]" for n in side.get("cited", [])) or "none"
+    return f"Sources used: {cited} · took {side['seconds']:.1f} s"
+
+
+def show_compare(msg: dict) -> None:
+    for col, side in zip(st.columns(2), msg["compare"]):
+        with col:
+            st.markdown(f"**{side['label']}**")
+            if side.get("note"):
+                st.info(side["note"])
+            else:
+                st.markdown(side["content"])
+                st.caption(cites_caption(side))
+
+
 for msg in ss.messages:
     with st.chat_message(msg["role"]):
-        st.markdown(msg["content"])
+        if msg.get("compare"):
+            show_compare(msg)
+        else:
+            st.markdown(msg["content"])
         if msg["role"] == "assistant":
             show_sources(msg)
 
@@ -223,19 +282,51 @@ if question and not limit_reached:
     with st.chat_message("assistant"):
         try:
             with st.spinner("Searching your documents..."):
-                stream = engine.ask_stream(question, history)
-            st.write_stream(piece for piece in stream)  # words appear as the model writes
+                found = engine.search(question, history)  # searched once, shared by both AIs
+            sides = [(None, llm_label())]
+            if compare:
+                with st.spinner("Checking the other AI..."):
+                    sides.append(other_llm())
+            cols = st.columns(len(sides)) if compare else [st.container()]
+            results = []
+            for i, (col, (llm, label)) in enumerate(zip(cols, sides)):
+                with col:
+                    if compare:
+                        st.markdown(f"**{label if i == 0 or llm else OTHER_NAME}**")
+                    if i and llm is None:  # other AI not available: say why, don't crash
+                        st.info(label)
+                        results.append({"label": OTHER_NAME, "note": label})
+                        continue
+                    started = time.perf_counter()
+                    try:
+                        stream = engine.stream_answer(found, llm)
+                        st.write_stream(piece for piece in stream)  # words appear as written
+                    except Exception as e:
+                        if i == 0:
+                            raise
+                        note = explain_error(e, OTHER)
+                        st.warning(note)
+                        results.append({"label": label, "note": note})
+                        continue
+                    side = {"label": label, "content": stream.result.answer,
+                            "cited": stream.result.cited,
+                            "seconds": time.perf_counter() - started}
+                    if compare:
+                        st.caption(cites_caption(side))
+                    results.append(side)
         except Exception as e:  # show API problems (bad key, no credit) in plain words
             ss.messages.pop()
             st.error(explain_error(e))
             st.stop()
-        a = stream.result
+        cited = {n for side in results for n in side.get("cited", [])}
         msg = {
-            "role": "assistant", "content": a.answer, "asked": question,
-            "searched": a.standalone_question,
+            "role": "assistant", "content": results[0]["content"], "asked": question,
+            "searched": found.standalone_question,
             "sources": [{"number": s.number, "label": s.label, "text": s.text,
-                         "cited": s.number in a.cited} for s in a.sources],
+                         "cited": s.number in cited} for s in found.sources],
         }
+        if compare:
+            msg["compare"] = results
         show_sources(msg)
     ss.messages.append(msg)
     if MAX_QUESTIONS and ss.on_server_key and ss.asked >= MAX_QUESTIONS:

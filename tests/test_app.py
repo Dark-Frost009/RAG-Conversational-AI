@@ -119,3 +119,74 @@ def test_ollama_needs_no_key(monkeypatch):
 def test_no_server_key_means_visitors_bring_their_own(monkeypatch):
     at, keys = _start(monkeypatch)  # e.g. deployed without adding any secret
     assert not at.chat_input and len(at.text_input) == 1
+
+
+def _compare_app(monkeypatch, ollama, llm_provider=None, **env):
+    """App with fake models; ``ollama`` is what ollama_models() returns (None = not running)."""
+    import rag_chat
+    import rag_retrieval
+
+    for name in ("REQUIRE_OWN_KEY", "APP_PASSWORD", "MAX_QUESTIONS", "LLM_PROVIDER",
+                 "OLLAMA_MODEL"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-owner")
+    if llm_provider:
+        monkeypatch.setenv("LLM_PROVIDER", llm_provider)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    made = []
+
+    def fake_llm(model=None, *a, provider=None, **k):
+        made.append((provider, model))
+        name = "local" if (provider or llm_provider) == "ollama" else "openai"
+        return FakeListChatModel(responses=[f"{name} answer [1].", f"{name} again [2]."])
+
+    monkeypatch.setattr(rag_chat, "get_llm", fake_llm)
+    monkeypatch.setattr(rag_chat, "ollama_models", lambda *a, **k: ollama)
+    monkeypatch.setattr(rag_retrieval, "get_embeddings",
+                        lambda *a, **k: DeterministicFakeEmbedding(size=64))
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=60)
+    at.run()
+    at.sidebar.toggle[0].set_value(True).run()
+    assert not at.exception
+    return at, made
+
+
+def test_compare_shows_both_answers_side_by_side(monkeypatch):
+    at, made = _compare_app(monkeypatch, ollama=["qwen3:4b-instruct"])
+    at.chat_input[0].set_value("Which country joined NATO?").run()
+    assert not at.exception
+    reply = at.chat_message[1]
+    texts = [m.value for m in reply.markdown]
+    assert "openai answer [1]." in texts and "local answer [1]." in texts
+    assert ("ollama", "qwen3:4b-instruct") in made  # first downloaded model is picked
+    assert len(reply.expander) == 1  # one shared list of sources (searched once)
+    assert reply.caption[0].value.startswith("Sources used: [1]")
+    # Follow-ups use the main (OpenAI) answer as the conversation so far.
+    assert at.session_state.messages[1]["content"] == "openai answer [1]."
+
+
+def test_compare_without_ollama_shows_a_friendly_note(monkeypatch):
+    at, _ = _compare_app(monkeypatch, ollama=None)  # e.g. on Streamlit Cloud
+    at.chat_input[0].set_value("Which country joined NATO?").run()
+    assert not at.exception and not at.error
+    reply = at.chat_message[1]
+    assert "openai answer [1]." in [m.value for m in reply.markdown]
+    assert "only works on your own computer" in reply.info[0].value
+    at.chat_input[0].set_value("And Finland?").run()  # history still renders fine
+    assert not at.exception
+
+
+def test_compare_missing_ollama_model_says_how_to_get_it(monkeypatch):
+    at, _ = _compare_app(monkeypatch, ollama=["qwen3:4b"], OLLAMA_MODEL="llama3.2")
+    at.chat_input[0].set_value("Which country joined NATO?").run()
+    assert "ollama pull llama3.2" in at.chat_message[1].info[0].value
+
+
+def test_compare_from_the_free_app_uses_openai_as_the_other_side(monkeypatch):
+    at, made = _compare_app(monkeypatch, ollama=["qwen3:4b"], llm_provider="ollama")
+    at.chat_input[0].set_value("Which country joined NATO?").run()
+    assert not at.exception
+    texts = [m.value for m in at.chat_message[1].markdown]
+    assert "local answer [1]." in texts and "openai answer [1]." in texts
+    assert ("openai", None) in made
