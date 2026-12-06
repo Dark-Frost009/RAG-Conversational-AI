@@ -199,6 +199,18 @@ Ollama's `nomic-embed-text`). Pick another model with `OLLAMA_MODEL`, for exampl
 models are faster to download but follow the "cite your sources" instructions less reliably than
 `gpt-4o-mini`. In Docker, set `LLM_PROVIDER=ollama` and the container talks to Ollama on your computer.
 
+### Compare OpenAI and the free local AI side by side
+
+Not sure which AI to use? Turn on **⚖️ Compare** in the sidebar. Every question is then answered by both
+OpenAI and the local Ollama model, next to each other, from the same search results (the documents are
+searched only once). Under each answer you see which sources it used and how long it took. Follow-up
+questions continue from the main model's answers.
+
+It works from either app: in `run_app.bat` the second answer comes from Ollama (keep the Ollama app open;
+if `OLLAMA_MODEL` is not set it uses `llama3.2` or else the first model you have downloaded), and in
+`run_app_free.bat` the second answer comes from OpenAI (needs `OPENAI_API_KEY` on your computer). On the
+online version there is no Ollama, so the app just shows a short note instead of the second answer.
+
 ## Put it online for free
 
 [Streamlit Community Cloud](https://streamlit.io/cloud) hosts Streamlit apps from a GitHub repo for free.

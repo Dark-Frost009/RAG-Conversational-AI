@@ -171,6 +171,31 @@ def get_llm(model: str | None = None, temperature: float = 0.0, *,
     )
 
 
+def ollama_models(timeout: float = 2.0) -> list[str] | None:
+    """Models downloaded in the Ollama app, or None when Ollama is not running/reachable."""
+    import json
+    import urllib.request
+
+    url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/") + "/api/tags"
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as resp:
+            return [m["name"] for m in json.load(resp).get("models", [])]
+    except Exception:
+        return None
+
+
+def pick_ollama_model(installed: list[str]) -> str | None:
+    """The Ollama model to use: OLLAMA_MODEL if it is downloaded (default llama3.2),
+    otherwise, when OLLAMA_MODEL is not set, the first downloaded model."""
+    wanted = os.getenv("OLLAMA_MODEL", "").strip()
+    name = wanted or "llama3.2"
+    if name in installed or f"{name}:latest" in installed:
+        return name
+    if not wanted and installed:
+        return installed[0]
+    return None
+
+
 def _content(message: Any) -> str:
     return message.content if hasattr(message, "content") else str(message)
 
@@ -375,8 +400,36 @@ class RAGChat:
         The search (and follow-up rewriting) happens up front, so ``stream.sources``
         and ``stream.standalone_question`` are ready before the first chunk.
         """
+        return self.stream_answer(self.search(question, history))
+
+    def search(self, question: str, history: list[dict] | None = None) -> "SearchResult":
+        """Rewrite the follow-up and find the passages, without writing an answer yet.
+
+        Pass the result to ``stream_answer`` once per model to compare models on the
+        exact same passages (the search runs only once)::
+
+            found = chat.search("Who joined NATO?")
+            for llm in (openai_llm, ollama_llm):
+                print("".join(chat.stream_answer(found, llm)))
+        """
         standalone, sources, messages = self._prepare(question, history)
-        return StreamingAnswer(self.llm, messages, question, standalone, sources)
+        return SearchResult(question, standalone, sources, messages)
+
+    def stream_answer(self, found: "SearchResult",
+                      llm: BaseChatModel | None = None) -> "StreamingAnswer":
+        """Stream an answer to ``found`` with ``llm`` (default: this chat's own model)."""
+        return StreamingAnswer(llm or self.llm, found.messages, found.question,
+                               found.standalone_question, found.sources)
+
+
+@dataclass
+class SearchResult:
+    """What ``RAGChat.search`` found: the passages and the prompt to answer from."""
+
+    question: str
+    standalone_question: str
+    sources: list[Source]
+    messages: list
 
 
 class StreamingAnswer:
